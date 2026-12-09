@@ -4,9 +4,19 @@ export interface Project {
   tags: string[];
   href: string;
   year: string;
+  detail?: string;
 }
 
 export const projects: Project[] = [
+  {
+    title: 'GPTChat for Codex',
+    description:
+      '让 ChatGPT 通过只读 MCP 隧道，直接读取 Codex 运行环境里的文件、日志和阶段交接，用 Chat 模式做规划与审查，再把结论交给 Codex 执行。',
+    tags: ['MCP', 'ChatGPT', 'Codex', 'Python'],
+    href: 'https://github.com/asdzza/GPTChat-for-Codex',
+    year: '2026',
+    detail: '/projects/gptchat-for-codex/',
+  },
   {
     title: '撞个正着',
     description:

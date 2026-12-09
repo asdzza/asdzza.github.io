@@ -6,9 +6,16 @@ interface Props {
 }
 
 const { project } = Astro.props;
+const href = project.detail ?? project.href;
+const isDetail = Boolean(project.detail);
 ---
 
-<a class="project-card" href={project.href} target="_blank" rel="noopener">
+<a
+  class="project-card"
+  href={href}
+  target={isDetail ? undefined : '_blank'}
+  rel={isDetail ? undefined : 'noopener'}
+>
   <h3>
     {project.title}
     <span class="meta">{project.year}</span>
@@ -17,4 +24,5 @@ const { project } = Astro.props;
   <div class="tag-row tags">
     {project.tags.map((tag) => <span class="tag">{tag}</span>)}
   </div>
+  {isDetail && <span class="project-more">查看项目介绍 →</span>}
 </a>

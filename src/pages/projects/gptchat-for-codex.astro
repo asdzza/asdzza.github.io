@@ -1,0 +1,145 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { projects } from '../../data/projects';
+
+const project = projects.find((item) => item.detail === '/projects/gptchat-for-codex/')!;
+const repo = project.href;
+---
+
+<BaseLayout
+  title="GPTChat for Codex"
+  description="一个让 ChatGPT 通过只读 MCP 隧道读取 Codex 运行环境文件、从而指导 Codex 的插件。"
+>
+  <article class="project-page">
+    <a class="back" href="/projects/">← 项目</a>
+
+    <header class="project-hero">
+      <p class="eyebrow">个人项目 · {project.year}</p>
+      <h1>{project.title}</h1>
+      <p class="lead">
+        让 ChatGPT 直接读你服务器上的代码和日志，用 Chat 模式帮你规划、审查和排错，再指导 Codex 继续执行。
+      </p>
+      <div class="tag-row">
+        {project.tags.map((tag) => <span class="tag">{tag}</span>)}
+      </div>
+      <div class="hero-links">
+        <a class="btn" href={repo} target="_blank" rel="noopener">GitHub 仓库</a>
+        <a class="btn ghost" href="#usage">使用方法</a>
+      </div>
+    </header>
+
+    <div class="prose">
+      <h2 id="why">为什么做这个</h2>
+      <p>
+        Codex 擅长在实际环境里干活：改代码、跑测试、处理文件。但需要反复讨论方案、排查异常时，我更习惯用 ChatGPT 的 Chat 模式。
+      </p>
+      <p>
+        之前的做法是把 Codex 的输出复制到网页里继续聊，麻烦而且不准：复制粘贴很花时间；终端输出越贴越长，上下文很快被无关信息占满；ChatGPT 看不到 Codex 工作目录里的真实文件，只能根据我贴过去的那一部分判断。
+      </p>
+      <p>
+        这个项目给 ChatGPT 开了一个<strong>只读的观察窗口</strong>：它不能改文件、不能执行命令，但可以直接列目录、读文件、搜文本。这样它可以看着现场和我讨论，再给出下一步指令。
+      </p>
+      <blockquote>
+        <p>ChatGPT 负责看和想，Codex 负责动手。</p>
+      </blockquote>
+
+      <h2 id="how">它怎么工作</h2>
+      <p>
+        服务器上运行一个只读的 MCP 服务，通过 OpenAI Secure MCP Tunnel 暴露给 ChatGPT。整个过程不需要把服务器端口开到公网。
+      </p>
+      <div class="flow">
+        <div class="flow-node">
+          <strong>Codex / Agent</strong>
+          <span>在白名单目录里执行任务，并更新阶段交接文件。</span>
+        </div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-node">
+          <strong>只读 MCP 服务</strong>
+          <span>列目录、读文件、搜文本，权限只到白名单目录。</span>
+        </div>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <div class="flow-node">
+          <strong>ChatGPT 网页</strong>
+          <span>通过隧道调用插件，读交接和关键文件，给出下一步。</span>
+        </div>
+      </div>
+      <p>
+        MCP 服务和健康检查都绑定在 <code>127.0.0.1</code>，由隧道客户端主动向外连接。ChatGPT 侧只需要安装一个自定义 MCP 插件，填同一个 tunnel ID。
+      </p>
+
+      <h2 id="features">它能做什么</h2>
+      <div class="feature-grid">
+        <div class="feature">
+          <h3>浏览目录</h3>
+          <p><code>list_dir</code> 按层级列出白名单目录里的文件和大小，可以限制深度和条数。</p>
+        </div>
+        <div class="feature">
+          <h3>读取文件</h3>
+          <p><code>read_file</code> 带行号分页读取 UTF-8 文本，每页最多 60,000 字符，适合看长日志和代码。</p>
+        </div>
+        <div class="feature">
+          <h3>搜索文本</h3>
+          <p><code>search_text</code> 按字面量和 glob 搜索，跳过二进制和超大文件，返回 <code>path:line:</code> 片段。</p>
+        </div>
+        <div class="feature">
+          <h3>文件信息</h3>
+          <p><code>file_info</code> 查询文件大小、UTC 修改时间和可统计时的行数。</p>
+        </div>
+        <div class="feature">
+          <h3>阶段交接</h3>
+          <p>配合 <code>AGENTS_HANDOFF_SNIPPET.md</code> 生成 <code>docs/HANDOFF_LATEST.md</code>，先看摘要再按需深入文件。</p>
+        </div>
+        <div class="feature">
+          <h3>长期运行</h3>
+          <p>两个 systemd 用户单元负责服务和隧道，断开 SSH 或重启后可以恢复，维护步骤写在 <code>USAGE.md</code>。</p>
+        </div>
+      </div>
+
+      <h2 id="handoff">推荐用法：先写阶段交接</h2>
+      <p>
+        仓库里附带了一份 <code>AGENTS_HANDOFF_SNIPPET.md</code>，把它加进 Codex 的 AGENTS.md。每个阶段结束后，让 Codex 更新 <code>docs/HANDOFF_LATEST.md</code>，固定写四块：
+      </p>
+      <ul>
+        <li><strong>本轮改动</strong>：做了什么、执行了哪些验证；</li>
+        <li><strong>核心数值结果与异常</strong>：关键指标、单位、失败项；</li>
+        <li><strong>关键产物与原始日志</strong>：精确路径；</li>
+        <li><strong>待决策问题</strong>：需要你决定的事和影响。</li>
+      </ul>
+      <p>ChatGPT 先读这份交接，再按需读取具体文件或搜索日志。比把整段终端输出贴过去更短，也更完整。</p>
+
+      <h2 id="usage">使用方法</h2>
+      <p>完整命令在仓库 README 里，整体分五步：</p>
+      <ol class="steps">
+        <li><strong>准备服务器</strong>：Linux、Python 3.10+、systemd 用户服务；把仓库放到 <code>~/mcp-readonly</code>。</li>
+        <li><strong>安装依赖并自测</strong>：创建 venv、安装 <code>requirements.txt</code>，运行 <code>self_test.py</code>。</li>
+        <li><strong>配置白名单和隧道</strong>：在 <code>~/.config/mcp-readonly.env</code> 填 <code>MCP_ROOTS</code>，在 <code>setup.ini</code> 填 tunnel ID 和 Runtime API Key，启用两个 systemd 单元。</li>
+        <li><strong>接入 ChatGPT</strong>：Plugins → Add custom MCP server → Tunnel，填同一个 tunnel ID，认证选 No authentication。</li>
+        <li><strong>开始使用</strong>：在 Chat 里输入 <code>@</code> 选择插件，让它读交接或指定文件，讨论确认后交回 Codex 执行。</li>
+      </ol>
+      <p>
+        服务器重启、退出 SSH、更新白名单和排查步骤都写在
+        <a href={`${repo}/blob/main/USAGE.md`} target="_blank" rel="noopener">USAGE.md</a>。
+      </p>
+
+      <h2 id="security">安全边界</h2>
+      <ul>
+        <li><strong>只读</strong>：没有写入、删除或执行命令的工具；</li>
+        <li><strong>白名单</strong>：只允许 <code>MCP_ROOTS</code> 中的绝对路径，阻止目录穿越和指向白名单外的软链接；</li>
+        <li><strong>敏感文件拦截</strong>：<code>.git</code>、<code>.ssh</code>、<code>.env</code>、密钥、<code>node_modules</code> 等默认不可见；</li>
+        <li><strong>仅回环</strong>：MCP 和健康检查端口只绑定 <code>127.0.0.1</code>，由隧道客户端出站连接；</li>
+        <li><strong>读取限制</strong>：单文件 2 MiB、每页最多 60,000 字符，只处理 UTF-8 文本。</li>
+      </ul>
+      <p>它不是多租户沙箱。建议用独立用户或独立服务器，只把确实需要给 ChatGPT 看的目录加进白名单。</p>
+
+      <h2 id="fit">适合谁</h2>
+      <p>
+        适合已经在 Linux 服务器上用 Codex 或其他编码 Agent 干活、又习惯用 ChatGPT 做方案讨论和结果审查的人。如果你只在本地 IDE 里写代码，或者不希望任何外部模型读取项目文件，这个方案就不合适。
+      </p>
+    </div>
+
+    <div class="project-foot">
+      <a class="btn" href={repo} target="_blank" rel="noopener">查看代码与安装步骤</a>
+      <a class="btn ghost" href="/projects/">返回项目列表</a>
+    </div>
+  </article>
+</BaseLayout>
