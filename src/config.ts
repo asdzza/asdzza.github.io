@@ -1,7 +1,7 @@
 export const site = {
   title: 'lxyaaada',
-  name: '刘新宇',
-  description: '刘新宇（lxyaaada）的个人主页与博客，浙江大学硕士在读，关注 LLM / Agent 安全。',
+  name: '刘欣雨',
+  description: '刘欣雨（lxyaaada）的个人主页与博客，浙江大学硕士在读，关注 LLM / Agent 安全。',
   github: 'https://github.com/asdzza',
   startYear: 2022,
 };

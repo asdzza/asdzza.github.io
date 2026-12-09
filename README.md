@@ -6,13 +6,21 @@
 
 ## 日常更新（不需要本地环境）
 
-内容全部在仓库里，改完提交到 `main` 就会自动发布：
+内容全部在仓库里，改完提交到 `main` 就会自动发布。
 
-- 在 GitHub 网页上直接编辑文件；
-- 或者把仓库地址里的 `github.com` 换成 `github.dev`，用网页版 VS Code 编辑；
-- 也可以照常 `git clone` 到任意电脑。
+**发一篇新文章：**
 
-每次推送后，Actions 会自动执行 `npm ci` 和 `npm run build`，然后部署到 Pages（约 1 分钟）。
+1. 打开 <https://github.com/asdzza/asdzza.github.io>，进入 `src/content/blog/`；
+2. 点右上角 **Add file → Create new file**；
+3. 文件名用英文短横线，例如 `my-post.md`，它会生成 `/blog/my-post/`；
+4. 粘贴下面的 frontmatter 和正文；
+5. 点 **Commit changes** 提交到 `main`；
+6. 等 Actions 跑完（约 1 分钟），刷新 <https://asdzza.github.io/blog/> 就能看到。
+
+**修改已有文章：** 进入 `src/content/blog/` 点开对应的 `.md`，点右上角铅笔图标编辑，改完提交即可。
+**改关于页：** 编辑 `src/pages/about.astro`；**改站点信息和默认外观：** 编辑 `src/config.ts`。
+**多文件编辑：** 把地址里的 `github.com` 改成 `github.dev`，会打开网页版 VS Code，可以像本地一样改多个文件。
+**检查构建：** 仓库顶部的 **Actions** 标签能看到每次发布的状态和报错。
 
 ## 新增文章
 
