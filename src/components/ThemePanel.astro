@@ -1,0 +1,138 @@
+---
+import { theme } from '../config';
+---
+
+{
+  theme.showThemePanel && (
+    <div class="theme-dock">
+      <button class="theme-fab" id="theme-fab" type="button" aria-label="外观设置" aria-expanded="false" aria-controls="theme-panel">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z" />
+          <circle cx="7.5" cy="10.5" r="1" />
+          <circle cx="12" cy="7.5" r="1" />
+          <circle cx="16.5" cy="10.5" r="1" />
+        </svg>
+      </button>
+
+      <div class="theme-panel" id="theme-panel" hidden
+        data-default-bg={theme.background}
+        data-default-font={theme.font}
+        data-default-accent={theme.accent}>
+        <div class="theme-head">
+          <span>外观</span>
+          <button class="theme-close" id="theme-close" type="button" aria-label="关闭">×</button>
+        </div>
+
+        <div class="theme-group">
+          <span class="theme-label">背景</span>
+          <div class="theme-options">
+            <button type="button" data-group="bg" data-value="mist">雾面</button>
+            <button type="button" data-group="bg" data-value="dots">点阵</button>
+            <button type="button" data-group="bg" data-value="grid">网格</button>
+            <button type="button" data-group="bg" data-value="plain">纯色</button>
+          </div>
+        </div>
+
+        <div class="theme-group">
+          <span class="theme-label">字体</span>
+          <div class="theme-options">
+            <button type="button" data-group="font" data-value="modern">现代</button>
+            <button type="button" data-group="font" data-value="editorial">编辑</button>
+            <button type="button" data-group="font" data-value="serif">书卷</button>
+          </div>
+        </div>
+
+        <div class="theme-group">
+          <span class="theme-label">强调色</span>
+          <div class="theme-options theme-swatches">
+            <button type="button" data-group="accent" data-value="teal" aria-label="青"><i style="background:#0f766e"></i></button>
+            <button type="button" data-group="accent" data-value="blue" aria-label="蓝"><i style="background:#2563eb"></i></button>
+            <button type="button" data-group="accent" data-value="violet" aria-label="紫"><i style="background:#7c3aed"></i></button>
+            <button type="button" data-group="accent" data-value="amber" aria-label="橙"><i style="background:#b45309"></i></button>
+          </div>
+        </div>
+
+        <button class="theme-reset" id="theme-reset" type="button">恢复默认</button>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  const panel = document.getElementById('theme-panel');
+  const fab = document.getElementById('theme-fab');
+  if (panel && fab) {
+    const root = document.documentElement;
+    const key = 'lxyaaada-theme';
+    const defaults = {
+      bg: panel.dataset.defaultBg || 'mist',
+      font: panel.dataset.defaultFont || 'editorial',
+      accent: panel.dataset.defaultAccent || 'teal',
+    };
+    const attr = { bg: 'bg', font: 'font', accent: 'accent' };
+
+    const save = () => {
+      try {
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            bg: root.dataset.bg,
+            font: root.dataset.font,
+            accent: root.dataset.accent,
+          }),
+        );
+      } catch (error) {}
+    };
+
+    const sync = () => {
+      panel.querySelectorAll('[data-group]').forEach((button) => {
+        const group = button.dataset.group;
+        const active = root.dataset[attr[group]] === button.dataset.value;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    };
+
+    const apply = (group, value) => {
+      root.dataset[attr[group]] = value;
+      sync();
+      save();
+    };
+
+    panel.querySelectorAll('[data-group]').forEach((button) => {
+      button.addEventListener('click', () => {
+        apply(button.dataset.group, button.dataset.value || '');
+      });
+    });
+
+    document.getElementById('theme-reset')?.addEventListener('click', () => {
+      root.dataset.bg = defaults.bg;
+      root.dataset.font = defaults.font;
+      root.dataset.accent = defaults.accent;
+      sync();
+      save();
+    });
+
+    const open = () => {
+      panel.hidden = false;
+      fab.setAttribute('aria-expanded', 'true');
+      sync();
+    };
+    const close = () => {
+      panel.hidden = true;
+      fab.setAttribute('aria-expanded', 'false');
+    };
+
+    fab.addEventListener('click', () => (panel.hidden ? open() : close()));
+    document.getElementById('theme-close')?.addEventListener('click', close);
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!panel.hidden && !panel.contains(target) && !fab.contains(target)) close();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) close();
+    });
+
+    sync();
+  }
+</script>

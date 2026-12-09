@@ -1,4 +1,6 @@
 ---
+import { site } from '../config';
+
 const path = Astro.url.pathname;
 const links = [
   { href: '/', label: '首页' },
@@ -12,7 +14,7 @@ const isActive = (href: string) =>
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/">lxyaaada<span class="dot">.</span></a>
+    <a class="brand" href="/">{site.title}<span class="dot">.</span></a>
     <nav class="nav">
       {
         links.map((link) => (

@@ -43,9 +43,27 @@ draft: false               # 可选，true 则不会发布
 - 关于：`src/pages/about.astro`
 - 项目：`src/data/projects.ts`（列表数据）和 `src/pages/projects.astro`
 - 导航/页脚：`src/components/Header.astro`、`src/components/Footer.astro`
-- 全站样式：`src/styles/global.css`（主题色是 `--accent`）
+- 全站样式：`src/styles/global.css`
+- 站点信息与外观默认值：`src/config.ts`
 - 站点标题/描述：`src/layouts/BaseLayout.astro`
 - 部署配置：`astro.config.mjs`（`site` 为站点域名）
+
+## 外观设置
+
+默认外观在 `src/config.ts` 里改：
+
+```ts
+export const theme = {
+  background: 'mist',   // mist | dots | grid | plain
+  font: 'editorial',    // modern | editorial | serif
+  accent: 'teal',       // teal | blue | violet | amber
+  radius: 12,
+  showThemePanel: true, // 是否显示右下角「外观」面板
+};
+```
+
+`font` 的三种模式：`modern` 全部无衬线；`editorial` 正文无衬线、标题衬线（默认）；`serif` 正文和标题都用衬线。
+访客也可以在页面右下角的「外观」面板里切换并本地记忆，`showThemePanel: false` 可以关闭这个入口。
 
 ## 本地预览（可选）
 

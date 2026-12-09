@@ -27,6 +27,7 @@ src/
   pages/            首页、文章、标签、分类、项目、关于
   layouts/          页面骨架
   styles/global.css 全站样式
+  config.ts         站点信息与外观默认值
 public/             头像、favicon、文章图片
 ```
 
