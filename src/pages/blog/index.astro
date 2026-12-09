@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../utils';
+
+const posts = await getPosts();
+
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.date.getUTCFullYear();
+  if (!byYear.has(year)) byYear.set(year, []);
+  byYear.get(year)!.push(post);
+}
+const years = [...byYear.keys()].sort((a, b) => b - a);
+---
+
+<BaseLayout title="文章" description="刘新宇的博客文章列表：机器学习、安全、算法与学习笔记。">
+  <div class="page-head">
+    <h1>文章</h1>
+    <p>共 {posts.length} 篇，按时间倒序。也可以按 <a href="/tags/">标签</a> 或 <a href="/categories/">分类</a> 浏览。</p>
+  </div>
+
+  {
+    years.map((year) => (
+      <section>
+        <h2 class="year-head">{year}</h2>
+        <PostList posts={byYear.get(year)!} />
+      </section>
+    ))
+  }
+</BaseLayout>

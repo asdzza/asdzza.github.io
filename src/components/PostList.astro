@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, isoDate, tagHref } from '../utils';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+  showDescription?: boolean;
+}
+
+const { posts, showDescription = true } = Astro.props;
+---
+
+<ul class="post-list">
+  {
+    posts.map((post) => (
+      <li class="post-item">
+        <time class="post-date" datetime={isoDate(post.data.date)}>
+          {formatDate(post.data.date)}
+        </time>
+        <div>
+          <a class="post-link" href={`/blog/${post.id}/`}>
+            {post.data.title}
+          </a>
+          {showDescription && post.data.description && (
+            <p class="post-desc">{post.data.description}</p>
+          )}
+          {post.data.tags.length > 0 && (
+            <div class="tag-row">
+              {post.data.tags.map((tag) => (
+                <a class="tag" href={tagHref(tag)}>
+                  {tag}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ul>

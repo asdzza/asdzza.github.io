@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getPosts } from '../utils';
+import { projects } from '../data/projects';
+
+const posts = await getPosts();
+const latest = posts.slice(0, 5);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <p class="eyebrow">浙江大学 · 硕士在读</p>
+    <h1>刘新宇 <span class="handle">/ lxyaaada</span></h1>
+    <p class="lead">
+      关注 LLM / Agent 安全。这里记录学习笔记、论文阅读、实验复现和偶尔的折腾。
+    </p>
+    <p class="motto">In a nutshell, enjoy yourself.</p>
+    <div class="hero-links">
+      <a class="btn" href="https://github.com/asdzza" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn ghost" href="/blog/">全部文章</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">最新文章</h2>
+      <a class="section-more" href="/blog/">查看全部 →</a>
+    </div>
+    <PostList posts={latest} />
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">项目</h2>
+      <a class="section-more" href="/projects/">更多 →</a>
+    </div>
+    <div class="project-list">
+      {projects.slice(0, 2).map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+</BaseLayout>

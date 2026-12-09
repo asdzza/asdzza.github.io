@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projects } from '../data/projects';
+---
+
+<BaseLayout title="项目" description="刘新宇的项目与作品。">
+  <div class="page-head">
+    <h1>项目</h1>
+    <p>一些自己写着玩或用来练习的东西，更多代码在 GitHub。</p>
+  </div>
+
+  <div class="project-list" style="margin-top: 24px;">
+    {projects.map((project) => <ProjectCard project={project} />)}
+  </div>
+
+  <p style="margin-top: 28px; color: var(--muted); font-size: 14px;">
+    更多实验性代码见 <a href="https://github.com/asdzza" target="_blank" rel="noopener">github.com/asdzza</a>。
+  </p>
+</BaseLayout>
