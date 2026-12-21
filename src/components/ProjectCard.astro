@@ -16,13 +16,15 @@ const isDetail = Boolean(project.detail);
   target={isDetail ? undefined : '_blank'}
   rel={isDetail ? undefined : 'noopener'}
 >
-  <h3>
-    {project.title}
-    <span class="meta">{project.year}</span>
-  </h3>
-  <p>{project.description}</p>
-  <div class="tag-row tags">
-    {project.tags.map((tag) => <span class="tag">{tag}</span>)}
+  <div class="project-card-top">
+    <h3>{project.title}</h3>
+    <span class="project-year">{project.year}</span>
   </div>
-  {isDetail && <span class="project-more">查看项目介绍 →</span>}
+  <p>{project.description}</p>
+  <div class="project-card-foot">
+    <div class="tag-row tags">
+      {project.tags.map((tag) => <span class="tag">{tag}</span>)}
+    </div>
+    <span class="project-more">{isDetail ? '阅读笔记 →' : 'GitHub ↗'}</span>
+  </div>
 </a>

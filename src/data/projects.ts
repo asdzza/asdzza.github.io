@@ -9,6 +9,15 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    title: 'Codex Fingerprint Check',
+    description:
+      '非侵入式 Codex 模型指纹比对与静默路由检测工具：通过纯内存临时分叉采样，联合 Dubias (lmfpd)、ModelTrace 与本地基线库交叉验证 Codex 实际使用的底层模型，零 Hook、零阻塞。',
+    tags: ['Codex', 'LLM Security', 'Node.js', 'Fingerprinting'],
+    href: 'https://github.com/asdzza/Codex-fingerprint-check',
+    year: '2026',
+    detail: '/projects/codex-fingerprint-check/',
+  },
+  {
     title: 'GPTChat for Codex',
     description:
       '让 ChatGPT 通过只读 MCP 隧道，直接读取 Codex 运行环境里的文件、日志和阶段交接，用 Chat 模式做规划与审查，再把结论交给 Codex 执行。',

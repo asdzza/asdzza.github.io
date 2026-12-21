@@ -1,40 +1,35 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config';
 ---
 
-<BaseLayout title="关于" description="关于刘欣雨（lxyaaada）：浙江大学硕士在读，关注 LLM / Agent 安全。">
+<BaseLayout title="关于" description="关于 lxyaaada：关注 LLM / Agent 安全，记录笔记与开源小工具。">
   <header class="about-head">
-    <img class="avatar" src="/avatar.jpg" alt="刘欣雨的头像" width="84" height="84" />
+    <img class="avatar" src="/avatar.jpg" alt="lxyaaada 的头像" width="76" height="76" />
     <div>
-      <h1>刘欣雨</h1>
-      <p class="role">lxyaaada · 浙江大学硕士在读</p>
+      <h1>{site.title}</h1>
+      <p class="role">Digital Garden · LLM / Agent Security</p>
     </div>
   </header>
 
-  <div class="facts">
+  <div class="facts note-callout">
     <p><strong>方向</strong>LLM / Agent 安全</p>
-    <p><strong>学校</strong>浙江大学</p>
-    <p><strong>GitHub</strong><a href="https://github.com/asdzza" target="_blank" rel="noopener">@asdzza</a></p>
+    <p><strong>GitHub</strong><a href={site.github} target="_blank" rel="noopener">@asdzza</a></p>
   </div>
 
   <div class="prose">
-    <h2>关于我</h2>
+    <h2>关于这里</h2>
     <p>
-      本科毕业于浙江大学信息安全专业，现在继续在浙大读研，方向是 LLM / Agent 安全。
+      信息安全背景，目前在浙江大学读研，主要关注 LLM / Agent 安全。
     </p>
     <p>
-      喜欢把学到的东西写成笔记：从机器学习、算法题，到漏洞复现和实验。写得不一定对，但尽量写清楚。
+      习惯把学到的东西整理成公开笔记：从机器学习、算法题，到安全复现与日常顺手写的小工具。写得不一定完备，但尽量把思路和细节写清楚。
     </p>
 
-    <h2>这里有什么</h2>
+    <h2>目录</h2>
     <ul>
-      <li><a href="/blog/">文章</a>：学习笔记、实验复现和零散总结。</li>
-      <li><a href="/projects/">项目</a>：一些自己写着玩或用来练习的东西。</li>
-    </ul>
-
-    <h2>联系方式</h2>
-    <ul>
-      <li>GitHub：<a href="https://github.com/asdzza" target="_blank" rel="noopener">asdzza</a></li>
+      <li><a href="/blog/">笔记</a>：学习记录、实验复现与零散总结。</li>
+      <li><a href="/projects/">项目</a>：围绕 Codex、安全研究与兴趣写的小工具与实验。</li>
     </ul>
 
     <blockquote>

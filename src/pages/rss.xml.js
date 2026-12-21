@@ -5,7 +5,7 @@ export async function GET(context) {
   const posts = await getPosts();
   return rss({
     title: 'lxyaaada',
-    description: '刘欣雨的个人主页与博客：LLM / Agent 安全、机器学习与学习笔记。',
+    description: 'lxyaaada 的数字笔记与开源项目：LLM / Agent 安全、机器学习与实验复现。',
     site: context.site,
     items: posts.map((post) => ({
       title: post.data.title,

@@ -12,13 +12,14 @@ interface Props {
 
 const { title, description = site.description } = Astro.props;
 
-const pageTitle = title ? `${title} · ${site.title}` : `${site.title} · ${site.name}的个人主页`;
+const pageTitle = title ? `${title} · ${site.title}` : `${site.title} · 数字笔记与项目`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
 <html
   lang="zh-CN"
+  data-mode={theme.mode}
   data-bg={theme.background}
   data-font={theme.font}
   data-accent={theme.accent}
@@ -37,9 +38,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       try {
         var saved = JSON.parse(localStorage.getItem('lxyaaada-theme') || 'null');
         if (saved) {
+          if (saved.mode) document.documentElement.dataset.mode = saved.mode;
           if (saved.bg) document.documentElement.dataset.bg = saved.bg;
           if (saved.font) document.documentElement.dataset.font = saved.font;
           if (saved.accent) document.documentElement.dataset.accent = saved.accent;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.dataset.mode = 'dark';
         }
       } catch (e) {}
     </script>
