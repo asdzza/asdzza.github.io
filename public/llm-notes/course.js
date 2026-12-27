@@ -105,6 +105,19 @@ function mountAnimation(root){
  function sync(){for(const c of model.controls)for(const field of ['choose','again'])find('[data-'+field+'="'+c.key+'"]').value=v[c.key]}
  sync();refresh()
 }
+// The same question is used in its lesson, in search results and in interview practice.
+function probe(l,idx,inLesson){
+ const [q,a,group]=l.followups[idx];
+ const extra=inLesson?'':'<a class="link" href="'+jumpLink(l.id,'g'+group)+'">回看推导 · '+l.id+'　'+esc(l.groups[group].heading)+' '+icon('right',14)+'</a>';
+ return '<details class="probe"'+(inLesson?' id="probe'+idx+'"':'')+'><summary><span class="probeTag">'+(inLesson?'面试追问':'追问 '+(idx+2))+'</span><span>'+inline(q)+'</span>'+icon('next',16)+'</summary><div class="explanation">'+markdown(a)+extra+'</div></details>';
+}
+function probesHere(l,group){
+ return l.followups.map((a,i)=>a[2]===group?probe(l,i,true):'').join('');
+}
+function followupReview(l){
+ if(!current)return l.followups.map((a,i)=>probe(l,i,false)).join('');
+ return '<div class="probeList"><strong>回到本节推导</strong>'+l.followups.map(([q,a,n],i)=>'<button data-review="'+i+'"><small>'+pad(n+1)+'</small><span>'+inline(q)+'</span>'+icon('right',14)+'</button>').join('')+'</div>';
+}
 function lesson(l){
  data.last=l.id;save();
  const n=lessons.indexOf(l),prev=lessons[n-1],next=lessons[n+1],lab=labs.find(v=>v.id===l.id);
@@ -117,7 +130,7 @@ function lesson(l){
  <div class="readhead"><a href="#chapter/${l.c}">${titles[l.c]}</a>${icon('next',14)} 第 ${l.i} 节 <button data-do="toc">${icon('list',16)} 目录</button><button data-do="pin" class="${data.pins[l.id]?'marked':''}">${icon('pin',16)} ${data.pins[l.id]?'已收藏':'收藏'}</button></div>
  <h1>${esc(l.title)}</h1><p class="lead">${inline(l.lead)}</p>
  <details class="touchNav"><summary>${icon('list',16)} 本节导航 ${icon('next',15)}</summary>${links}</details>
- ${l.groups.map((g,i)=>`<section class="coursepart" id="g${i}"><h2><span>${pad(i+1)}</span>${esc(g.heading)}</h2>${g.blocks.map(b=>renderBlock(l,b)).join('')}</section>`).join('')}
+ ${l.groups.map((g,i)=>`<section class="coursepart" id="g${i}"><h2><span>${pad(i+1)}</span>${esc(g.heading)}</h2>${g.blocks.map(b=>renderBlock(l,b)).join('')}${probesHere(l,i)}</section>`).join('')}
  <section class="wrapup" id="practiceHere"><h2>本节复习</h2>${markdown(l.take)}
  <div class="tip">${icon('light',21)}<div><strong>记住这一点</strong>${markdown(l.tip)}</div></div>
  <div id="quiz" class="panel">${quiz(l)}</div>
@@ -134,7 +147,7 @@ function lesson(l){
 }
 function goLessonAnchor(l,k){
  if(k==='deep')k=lessonBlocks(l).find(b=>/^d\d+$/.test(b.key||''))?.key;
- if(k&&!/^(g\d+|s\d+|d\d+|ex\d+|motion-[a-z]+|lookup|quiz|interview|memo|demo|refs|practiceHere)$/.test(k))return;
+ if(k&&!/^(g\d+|s\d+|d\d+|ex\d+|probe\d+|motion-[a-z]+|lookup|quiz|interview|memo|demo|refs|practiceHere)$/.test(k))return;
  const el=k&&document.getElementById(k);
  if(el){if(el.tagName==='DETAILS')el.open=true;const more=$('.extras',el);if(more)more.open=true;el.scrollIntoView()}
 }

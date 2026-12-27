@@ -7,14 +7,14 @@ const bar=(label,x,v=pct(x),color='var(--blue)')=>`<div class="bar"><span>${labe
 const flow=(...items)=>'<div class="flow">'+items.map(x=>'<b>'+x+'</b>').join(' → ')+'</div>';
 const labs=[
 {id:'1-1',title:'预测下一个词元',desc:'每次选一个词，看前文怎样改变下一步的概率。',tip:'每条路径都是事先给定的教学分布。真实模型会根据全部可见前文算出分数，再转成概率。选择低概率词也可能得到合理的句子。',interactive:'next'},
-{id:'1-2',title:'把常见的字合起来',desc:'观察 BPE 如何反复合并最常见的相邻符号。',tip:'每轮只合并同一对符号，计数相同时按首次出现顺序。这里用字作初始符号，真实分词器也可能从字节开始，切分新文本时要沿用训练好的规则。',controls:[['合并轮数',1,0,6,1]],draw(round){
- let corpus=['图书馆开门','图书馆闭馆','图书馆开门','书店开门'].map(x=>[...x]),rules=[];
+{id:'1-2',title:'把常见的字合起来',desc:'观察 BPE 如何反复合并最常见的相邻符号。',tip:'每轮只合并同一对符号，计数相同时按首次出现顺序。这里用字作初始符号，真实分词器也可能从字节开始，切分新文本时要沿用训练好的规则。',controls:[['合并轮数',1,0,4,1]],draw(round){
+ let corpus=['图书馆','图书馆','图书馆','图书室','图书室','书馆'].map(x=>[...x]),rules=[];
  for(let i=0;i<round;i++){
  let counts={};for(const line of corpus)line.slice(1).forEach((w,k)=>{let key=line[k]+'+'+w;counts[key]=(counts[key]||0)+1});
  let [pair,freq]=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];rules.push(pair+'（'+freq+' 次）');
  corpus=corpus.map(line=>{let r=[];for(let k=0;k<line.length;k++)r.push(line[k]+'+'+line[k+1]===pair?line[k]+line[++k]:line[k]);return r})
  }
- return corpus.map(row=>'<div class="flow">'+row.map(w=>'<b>'+w+'</b>').join('')+'</div>').join('')+`<p>总符号数 ${corpus.flat().length}　最近合并 ${rules.at(-1)||'尚未开始'}</p>`;
+ return corpus.map(row=>'<div class="flow">'+row.map(w=>'<b>'+w+'</b>').join('')+'</div>').join('')+`<p>总符号数 ${corpus.flat().length}　合并顺序 ${rules.join(" → ")||'尚未开始'}</p>`;
 }},
 {id:'1-4',title:'看懂注意力热力图',desc:'切换因果掩码，看看哪些词可以彼此传递信息。',tip:'横向读每一行。每个查询位置把权重分给可见的键，整行约为 100%。灰色格子被屏蔽。分数是教学设定，颜色不等于因果解释。',controls:[['可见范围',0,['因果掩码','不加掩码']],['匹配分数的倍率',1,.2,3,.1]],draw(mask,scale){
  const words=['图书馆','今天','几点','开','门'],scores=[[2,1,1,0,0],[1,2,2,0,0],[1,3,1,1,2],[3,1,1,1,2],[1,0,1,3,1]];
@@ -67,10 +67,14 @@ function bindLab(l){
  const chart=$('.chart'),ctrl=$$('.controls input,.controls select');let step=0,branch=0;
  function draw(){
  if(l.interactive==='next'){
- const seq=[['二','三','日'],['来','再来','上午来'],['借书','还书','看书']],dist=[[.72,.18,.1],[.52,.33,.15],[.81,.13,.06]];
- let str='图书馆周一闭馆，想借书请周',history=chart.history||[],i=history.length;
- const ps=dist[(i+(history.at(-1)||0))%3];
- chart.innerHTML=`<p><b>${str+history.map((v,j)=>seq[j][v]).join('')}${i===3?'。':'___'}</b></p>`+(i===3?'<p>句子完成。观察续写是否连贯，再重置尝试不同选择。</p>':seq[i].map((s,j)=>bar(s,ps[j])).join('')+'<div class="choice">'+seq[i].map((s,j)=>`<button data-word="${j}">选「${s}」</button>`).join('')+'</div>');
+ const history=chart.history||[],i=history.length;
+ const seq=[['二','三','日'],['来','再','上午'],[['。','馆','借书'],['来','来借','来还书'],['来','来馆','来借书']][history[1]??0]];
+ const dist=[[.60,.25,.15],[[.80,.15,.05],[.42,.50,.08],[.22,.08,.70]][history[0]??0],[[.70,.20,.10],[.55,.25,.20],[.36,.24,.40]][history[1]??0]];
+ const probs=history.map((v,k)=>dist[k][v]);
+ const result='图书馆周一闭馆，想借书请周'+history.map((v,j)=>seq[j][v]).join('');
+ chart.innerHTML='<p><b>'+result+(i===3?'':'___')+'</b></p>'+
+ (i?'<p class="trail">路径概率　'+probs.map(pct).join(' × ')+' = <b>'+pct(probs.reduce((x,y)=>x*y,1))+'</b></p>':'')+
+ (i===3?'<p>已选三步。重置后换个开头，看看第二行的概率怎样变化。</p>':seq[i].map((s,j)=>bar(s,dist[i][j])).join('')+'<div class="choice">'+seq[i].map((s,j)=>'<button data-word="'+j+'">选「'+s+'」</button>').join('')+'</div>');
  $$('[data-word]').forEach(b=>b.onclick=()=>{chart.history=[...history,+b.dataset.word];draw()});return
  }
  if(l.interactive==='agent'){

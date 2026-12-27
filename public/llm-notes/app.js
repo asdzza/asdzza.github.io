@@ -122,6 +122,7 @@ function search(){
  field.oninput=()=>{const q=field.value.trim();
  const res= q?[
  ...inLessonResults(q,row),
+ ...lessons.flatMap(l=>l.followups.flatMap(([title,solution],i)=>matches(q,title+' '+solution)?[row('追问',l.id+' · '+title,'read/'+l.id+'/probe'+i)]:[])),
  ...flowIds.filter(k=>matches(q,flowGroups[k].join(" ")+" 动画 张量 演示 "+flows[k].tag+" "+flows[k].title+" "+flows[k].sub)).map(k=>row("动画",flowGroups[k][1]+" · "+flowGroups[k][2],"flow/"+k)),
  ...terms.filter(t=>matches(q,t.key+' '+t.name)).map(t=>row('术语',t.key+' · '+t.name,'terms/'+t.l.c+'/'+encodeURIComponent(t.key))),
  ...cases.flatMap((t,i)=>matches(q,JSON.stringify(t))?[row('专题',t.title,'case/'+i)]:[]),
@@ -168,6 +169,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if(d.jump&&b.closest('.touchNav'))b.closest('.touchNav').open=false;
+ if(d.review!==undefined&&current){const target=document.getElementById('probe'+d.review);if(target){target.open=true;target.scrollIntoView();$('summary',target).focus({preventScroll:true})}}
  if(d.jump==='lookup')$('#lookup .extras').open=true;
  if(d.jump)document.getElementById(d.jump)?.scrollIntoView({behavior:'smooth'});
  if(d.answer!==undefined&&current){data.answers[current.id]=+d.answer;save();$('#quiz').innerHTML=quiz(current)}
