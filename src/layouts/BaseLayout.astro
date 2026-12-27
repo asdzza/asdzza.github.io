@@ -12,7 +12,7 @@ interface Props {
 
 const { title, description = site.description } = Astro.props;
 
-const pageTitle = title ? `${title} · ${site.title}` : `${site.title} · 数字笔记与项目`;
+const pageTitle = title ? `${title} · ${site.title}` : `${site.title} · 项目与研究笔记`;
 const missing = Astro.url.pathname === '/404/';
 const canonical = new URL(missing ? '/404.html' : Astro.url.pathname, Astro.site);
 const wide = ['/', '/projects/', '/projects'].includes(Astro.url.pathname);
@@ -40,7 +40,7 @@ const wide = ['/', '/projects/', '/projects'].includes(Astro.url.pathname);
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/desk.webp', Astro.site)} />
+    <meta property="og:image" content={new URL('/avatar.jpg', Astro.site)} />
     <meta name="generator" content={Astro.generator} />
     <script is:inline>
       try {
@@ -58,7 +58,7 @@ const wide = ['/', '/projects/', '/projects'].includes(Astro.url.pathname);
   </head>
   <body>
     <a class="skip" href="#main">跳到正文</a>
-    <noscript><style is:inline>.header-actions { display: none; }</style></noscript>
+    <noscript><style is:inline>.header-inner .header-actions { display: none; }</style></noscript>
     <Header />
     <main id="main" class:list={['container', { wide }]}>
       <slot />

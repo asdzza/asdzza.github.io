@@ -58,11 +58,11 @@ draft: false               # 可选，true 则不会发布
 
 ## 项目与检索
 
-首页从 `src/data/projects.ts` 取前 3 个项目，按数组顺序展示。每个项目需填写 `title`、`description`、`tags`、`href`（源码）和 `year`。可选字段如下。
+首页按 `src/data/projects.ts` 的顺序展示所选项目。LIME 实验链接来自两篇已发布的笔记，其余笔记按时间选取最新四篇。每个项目需填写 `title`、`description`、`tags`、`href`（源码）和 `year`。可选字段如下。
 
 - `summary` 用于首页短介绍。未填写时显示完整描述。
-- `cover` 指向 `public/covers/` 中的宽幅封面，例如 `/covers/chat.webp`，推荐宽高比 3:1。
-- `detail` 指向项目详情页。可直接体验的项目可填写 `demo`。卡片按详情、试玩、源码的顺序选取目标，右下角 GitHub 图标直达源码。
+- 设置 `featured: true` 可让项目显示在首页。所有项目均保留在项目页。
+- `detail` 指向项目详情页。可直接体验的项目可填写 `demo`。项目介绍、试玩和源码分别提供文字链接。
 
 点击顶栏搜索或按 Ctrl / ⌘ + K，可按关键词查找笔记、项目和页面。输入多个词时需全部匹配。方向键选择，回车打开，Esc 关闭。
 构建时 `src/pages/search-index.json.ts` 根据已发布笔记和项目数据生成索引。第一次打开搜索框才会加载索引，关键词在本地匹配。新增普通笔记时无需维护索引。
@@ -76,16 +76,16 @@ draft: false               # 可选，true 则不会发布
 ```ts
 export const theme = {
   mode: 'light',        // light | dark
-  background: 'paper',  // paper | mist | dots | grid | plain
-  font: 'modern',       // modern | editorial | serif
+  background: 'plain',  // paper | mist | dots | grid | plain
+  font: 'editorial',    // modern | editorial | serif
   accent: 'blue',       // teal | blue | violet | amber
-  radius: 16,
+  radius: 5,
   showThemePanel: true, // 是否显示顶栏「外观」面板
 };
 ```
 
-`font` 的三种模式：`modern` 全部无衬线（默认），`editorial` 正文无衬线、标题衬线，`serif` 正文和标题都用衬线。
-访客也可以在顶栏的「外观」面板里切换并本地记忆，`showThemePanel: false` 可以关闭这个入口。
+`font` 的三种模式：`modern` 全部无衬线，`editorial` 正文无衬线、标题衬线（默认），`serif` 正文和标题都用衬线。
+访客也可以在顶栏的「Aa」面板里切换并本地记忆，`showThemePanel: false` 可以关闭这个入口。
 
 ## 本地预览（可选）
 

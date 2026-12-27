@@ -1,6 +1,6 @@
 export const site = {
   title: 'lxyaaada',
-  description: 'lxyaaada 的个人数字笔记与项目主页，关注 LLM / Agent 安全。',
+  description: 'lxyaaada 的个人主页，收录大语言模型与智能体安全相关项目、实验复现和学习笔记。',
   github: 'https://github.com/asdzza',
   startYear: 2022,
 };
@@ -16,9 +16,9 @@ export type ColorMode = 'light' | 'dark';
  */
 export const theme = {
   mode: 'light' as ColorMode,
-  background: 'paper' as BackgroundStyle,
-  font: 'modern' as FontStyle,
+  background: 'plain' as BackgroundStyle,
+  font: 'editorial' as FontStyle,
   accent: 'blue' as AccentStyle,
-  radius: 16,
+  radius: 5,
   showThemePanel: true,
 };

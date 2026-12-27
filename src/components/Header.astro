@@ -1,5 +1,4 @@
 ---
-import { site } from '../config';
 import Icon from './Icon.astro';
 import ThemePanel from './ThemePanel.astro';
 
@@ -16,10 +15,6 @@ const isActive = (href: string) => href === '/' ? path === '/' :
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/" aria-label={`${site.title} 首页`}>
-      <img src="/avatar.jpg" alt="" width="38" height="38" />
-      <span>{site.title}</span>
-    </a>
     <nav class="nav" aria-label="主导航" id="main-nav">
       {links.map(link => (
         <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
@@ -28,10 +23,9 @@ const isActive = (href: string) => href === '/' ? path === '/' :
       ))}
     </nav>
     <div class="header-actions">
-      <button type="button" id="open-search" aria-label="搜索 Ctrl K" aria-haspopup="dialog" aria-controls="site-search" aria-keyshortcuts="Control+k Meta+k">
+      <button type="button" id="open-search" aria-label="搜索" title="搜索（Ctrl / ⌘ + K）" aria-haspopup="dialog" aria-controls="site-search" aria-keyshortcuts="Control+k Meta+k">
         <Icon name="search" size={18} />
         <span>搜索</span>
-        <kbd aria-hidden="true">Ctrl K</kbd>
       </button>
       <button
         class="nav-icon mode-toggle"
@@ -40,53 +34,20 @@ const isActive = (href: string) => href === '/' ? path === '/' :
         aria-label="切换亮暗模式"
         title="切换亮暗模式"
       >
-        <svg class="icon-sun" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4" />
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
         </svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
         </svg>
       </button>
       <ThemePanel />
-      <button id="menu-toggle" type="button" class="nav-icon" aria-label="导航菜单" aria-controls="main-nav" aria-expanded="false">
-        <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
     </div>
   </div>
 </header>
 
 <script>
-  const menu = document.getElementById('menu-toggle')!;
-  const nav = document.getElementById('main-nav')!;
-  menu.dataset.ready = 'true';
-  function setMenu(open: boolean) {
-    menu.setAttribute('aria-expanded', String(open));
-    nav.classList.toggle('expanded', open);
-  }
-  menu.addEventListener('click', () => {
-    setMenu(!nav.classList.contains('expanded'));
-    if (nav.classList.contains('expanded')) nav.querySelector('a')?.focus();
-  });
-  nav.addEventListener('focusout', event => {
-    if (event.relatedTarget && !nav.contains(event.relatedTarget as Node) && event.relatedTarget !== menu) setMenu(false);
-  });
-  document.addEventListener('click', event => {
-    if (!menu.contains(event.target as Node)) setMenu(false);
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && nav.classList.contains('expanded')) {
-      setMenu(false);
-      menu.focus();
-    }
-  });
-  if (/Mac|iPhone|iPad/.test(navigator.platform)) {
-    document.querySelector('#open-search kbd')!.textContent = '⌘ K';
-    document.querySelector('#open-search')!.setAttribute('aria-label', '搜索 ⌘ K');
-  }
-
   const toggle = document.getElementById('mode-toggle');
   if (toggle) {
     toggle.addEventListener('click', () => {

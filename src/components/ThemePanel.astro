@@ -5,13 +5,8 @@ import { theme } from '../config';
 {
   theme.showThemePanel && (
     <div class="theme-dock">
-      <button class="theme-fab" id="theme-fab" type="button" aria-label="外观设置" title="外观设置" aria-expanded="false" aria-controls="theme-panel">
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z" />
-          <circle cx="7.5" cy="10.5" r="1" />
-          <circle cx="12" cy="7.5" r="1" />
-          <circle cx="16.5" cy="10.5" r="1" />
-        </svg>
+      <button class="theme-fab" id="theme-fab" type="button" aria-label="Aa 外观设置" title="外观设置" aria-expanded="false" aria-controls="theme-panel">
+        <span aria-hidden="true">Aa</span>
       </button>
 
       <div class="theme-panel" id="theme-panel" hidden
@@ -27,8 +22,8 @@ import { theme } from '../config';
         <div class="theme-group">
           <span class="theme-label">主题</span>
           <div class="theme-options">
-            <button type="button" data-group="mode" data-value="light">纸感浅色</button>
-            <button type="button" data-group="mode" data-value="dark">暗墨深色</button>
+            <button type="button" data-group="mode" data-value="light">浅色</button>
+            <button type="button" data-group="mode" data-value="dark">深色</button>
           </div>
         </div>
 
@@ -46,8 +41,8 @@ import { theme } from '../config';
         <div class="theme-group">
           <span class="theme-label">字体</span>
           <div class="theme-options">
-            <button type="button" data-group="font" data-value="editorial">笔记</button>
-            <button type="button" data-group="font" data-value="modern">无衬线</button>
+            <button type="button" data-group="font" data-value="editorial">学术</button>
+            <button type="button" data-group="font" data-value="modern">简洁</button>
             <button type="button" data-group="font" data-value="serif">书卷</button>
           </div>
         </div>
@@ -56,7 +51,7 @@ import { theme } from '../config';
           <span class="theme-label">墨色强调</span>
           <div class="theme-options theme-swatches">
             <button type="button" data-group="accent" data-value="teal" aria-label="松青"><i style="background:#1d6b5f"></i></button>
-            <button type="button" data-group="accent" data-value="blue" aria-label="靛蓝"><i style="background:#315ee4"></i></button>
+            <button type="button" data-group="accent" data-value="blue" aria-label="靛蓝"><i style="background:#285477"></i></button>
             <button type="button" data-group="accent" data-value="violet" aria-label="墨紫"><i style="background:#6d4bb3"></i></button>
             <button type="button" data-group="accent" data-value="amber" aria-label="陶土"><i style="background:#b45c2c"></i></button>
           </div>
@@ -76,8 +71,8 @@ import { theme } from '../config';
     const key = 'lxyaaada-theme';
     const defaults = {
       mode: panel.dataset.defaultMode || 'light',
-      bg: panel.dataset.defaultBg || 'paper',
-      font: panel.dataset.defaultFont || 'modern',
+      bg: panel.dataset.defaultBg || 'plain',
+      font: panel.dataset.defaultFont || 'editorial',
       accent: panel.dataset.defaultAccent || 'blue',
     };
 

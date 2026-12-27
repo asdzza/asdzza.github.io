@@ -7,30 +7,24 @@ interface Props {
   compact?: boolean;
 }
 const { project, compact = false } = Astro.props;
-const href = project.detail ?? project.demo ?? project.href;
-const external = !project.detail;
 const Heading = compact ? 'h3' : 'h2';
 ---
-<article class="project-card">
-  {project.cover && <img src={project.cover} width="900" height="300" alt="" class="cover" />}
-  <div class="project-body">
-    <Heading class="project-title">
-      <a href={href} aria-label={project.demo && !project.detail ? `试玩《${project.title}》` : undefined} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
-        {project.title}
-        <Icon name={external ? 'upRight' : 'right'} size={19} />
-      </a>
-    </Heading>
-    <p>{compact ? project.summary ?? project.description : project.description}</p>
-    <div class="project-meta">
-      <div class="tag-row">
-        {(compact ? project.tags.slice(0,2) : project.tags).map(tag => <span class="tag">{tag}</span>)}
-      </div>
-      {project.demo && !project.detail && <span aria-hidden="true" class="play">试玩 ↗</span>}
-      {href !== project.href && (
-        <a class="repo" title="查看源码" href={project.href} aria-label={`${project.title} 的 GitHub 源码`} target="_blank" rel="noopener">
-          <Icon name="github" size={18} />
+<article class="project-entry">
+  <time>{project.year}</time>
+  <div class="project-content">
+    <Heading class="project-title">{project.title}</Heading>
+    <div class="project-links">
+      {project.detail && <a href={project.detail} aria-label={`项目介绍 · ${project.title}`}>项目介绍</a>}
+      {project.demo && (
+        <a href={project.demo} target="_blank" rel="noopener" aria-label={`在线试玩 · ${project.title}`}>
+          在线试玩 <Icon name="upRight" size={13} />
         </a>
       )}
+      <a href={project.href} target="_blank" rel="noopener" aria-label={`源码 · ${project.title}`}>
+        源码 <Icon name="upRight" size={13} />
+      </a>
     </div>
+    <p>{compact ? project.summary ?? project.description : project.description}</p>
+    {!compact && <div class="project-topics">{project.tags.join('　·　')}</div>}
   </div>
 </article>

@@ -2,20 +2,18 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { projects } from '../../data/projects';
+import { site } from '../../config';
 ---
 
 <BaseLayout title="项目" description="lxyaaada 的开源工具与实验项目。">
   <div class="page-head">
-    <p class="eyebrow">PROJECTS</p>
-    <h1>项目</h1>
-    <p>我做的开源工具和小游戏。点开项目看使用说明，或直接试玩《撞个正着》。</p>
+    <h1>开源项目</h1>
+    <p>围绕模型验证、智能体工具和游戏设计的实践。</p>
   </div>
-
   <div class="project-list gallery">
-    {projects.map((project) => <ProjectCard project={project} />)}
+    {projects.map(project => <ProjectCard project={project} />)}
   </div>
-
   <p class="more-projects">
-    更多实验性代码见 <a href="https://github.com/asdzza" target="_blank" rel="noopener">github.com/asdzza</a>。
+    更多项目见 <a href={site.github} target="_blank" rel="noopener">github.com/asdzza</a>。
   </p>
 </BaseLayout>

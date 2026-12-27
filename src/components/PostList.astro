@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { formatDate, isoDate, readingTime, tagHref } from '../utils';
-import Icon from './Icon.astro';
 
 interface Props {
   posts: CollectionEntry<'blog'>[];
@@ -13,20 +12,16 @@ const { posts, compact = false } = Astro.props;
 <ul class:list={['post-list', { compact }]}>
   {posts.map(({ id, data, body }) => (
     <li class="post-item">
-      {compact && <Icon name="file" size={19} />}
+      <time datetime={isoDate(data.date)}>{formatDate(data.date)}</time>
       <div class="post-info">
         <a class="post-link" href={`/blog/${id}/`}>{data.title}</a>
         {!compact && data.description && <p class="post-desc">{data.description}</p>}
-        {!compact && data.tags.length > 0 && (
+        {!compact && (
           <div class="tag-row">
             {data.tags.map(tag => <a class="tag" href={tagHref(tag)}>{tag}</a>)}
+            <span>{readingTime(body)} 分钟</span>
           </div>
         )}
-      </div>
-      {compact && data.tags[0] && <a class="tag" href={tagHref(data.tags[0])}>{data.tags[0]}</a>}
-      <div class="post-stats">
-        <time datetime={isoDate(data.date)}>{formatDate(data.date)}</time>
-        {!compact && <span><Icon name="clock" size={14} /> {readingTime(body)} 分钟</span>}
       </div>
     </li>
   ))}
