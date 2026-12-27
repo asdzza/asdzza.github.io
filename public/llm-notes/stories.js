@@ -62,5 +62,5 @@ function relatedStories(id){
 }
 function stories(id){
  const list=shelf[id]?[shelf[id]]:shelf;
- main.innerHTML=intro('工程案例','从实际问题出发，读懂团队如何找到瓶颈、选择方案并验证效果。各篇附公开报告或开源代码，厂商观测与教学演算分开标注。')+`<div class="filters"><a class="${!shelf[id]?'chosen':''}" href="#stories">全部 ${storyIds.length} 篇</a>${shelf.map(([t],i)=>`<a class="${i==id?'chosen':''}" href="#stories/${i}">${t}</a>`).join('')}</div>${list.map(([title,ids])=>`<h2>${title}</h2>${storyGrid(ids)}`).join('')}</div>`
+ main.innerHTML=intro('工程案例','从实际问题出发，读懂团队如何找到瓶颈、选择方案并验证效果。各篇附公开报告或开源代码，厂商观测与教学演算分开标注。')+dsStrip()+`<div class="filters"><a class="${!shelf[id]?'chosen':''}" href="#stories">全部 ${storyIds.length} 篇</a>${shelf.map(([t],i)=>`<a class="${i==id?'chosen':''}" href="#stories/${i}">${t}</a>`).join('')}</div>${list.map(([title,ids])=>`<h2>${title}</h2>${storyGrid(ids)}`).join('')}</div>`
 }
