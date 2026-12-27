@@ -85,5 +85,5 @@ function bindLab(l){
 function labPage(id){
  const l=labs.find(x=>x.id===id);
  if(l){main.innerHTML=`<div class="wrap narrow">${crumb('<a href="#labs">交互实验</a>')}${experiment(l)}<div class="pager"><a href="#labs">${icon('left')}所有实验</a><a href="#read/${l.id}/demo">对应课程 · ${byId(l.id).title} ${icon('right')}</a></div></div>`;bindLab(l)}
- else main.innerHTML=intro('交互实验',`${labs.length} 个可重复的小实验。先预测结果，再动手改一个参数，最后试着解释观察到的变化。计算都在浏览器内完成。`)+chapters.map(c=>`<h2>${pad(c)} · ${titles[c]}</h2>${labCards(labs.filter(l=>l.id[0]==c))}`).join('')+'</div>'
+ else main.innerHTML=intro('交互实验',`${labs.length} 个可重复的小实验。先预测结果，再动手改一个参数，最后试着解释观察到的变化。计算都在浏览器内完成。`)+flowTeaser()+chapters.map(c=>`<h2>${pad(c)} · ${titles[c]}</h2>${labCards(labs.filter(l=>l.id[0]==c))}`).join('')+'</div>'
 }

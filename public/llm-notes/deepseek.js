@@ -27,7 +27,7 @@ function dsHub(){
  <h1>DeepSeek V4.1-Flash</h1><p>一个能读长文、看截图、调用工具的模型，是怎样训练和部署的？<br>从一次具体请求开始，追踪每个阶段的输入、技术选择和代价。</p>
  <div class="actions"><a class="btn primary" href="#deepseek/${last?.id||'1-1'}">${last?'继续读 '+last.id:'从第一节读起'} ${icon('right')}</a><a href="#read/1-1" class="btn">${icon('book')} 先学基础课</a></div></header>
  <div class="dswhy"><b>版本说明 · 2026 年 12 月 27 日核对</b><p>架构和训练以 9 月的<a target="_blank" rel="noopener" href="${dsHF}">首发报告</a>为依据。后续变化对照 <a target="_blank" rel="noopener" href="${dsHF+'-1017'}">1017</a> 和 <a target="_blank" rel="noopener" href="${dsHF+'-1214'}">1214</a> 两份模型卡及<a target="_blank" rel="noopener" href="${changeLog[1]}">官方更新日志</a>。未披露的机器规模与完整数据配方不做反推。</p></div>
- ${dsTimeline()}
+ ${flowTeaser()}${dsTimeline()}
  <div class="dstabs">${chapters.map(c=>`<button data-jump="stage${c}">${pad(c)} ${titles[c]}</button>`).join('')}</div>
  ${chapters.map(c=>`<section class="stage c${c}" id="stage${c}"><div>${label(c)}<h2>${dsStages[c]}</h2><p>${dsGoals[c]}</p></div><div>${inCh(c).map(l=>`<a href="#deepseek/${l.id}"><span>${l.c}.${l.i}</span><b>${dsById(l.id).title}</b>${icon('next',16)}</a>`).join('')}</div></section>`).join('')}
  <details class="lineage"><summary>本版复查 · 四个容易读错的地方</summary><p>用四道题检查是否把报告读成了可以迁移的知识。括号里的链接可以回到原课查证。</p>
@@ -112,14 +112,14 @@ function dsBody(e,standalone){
 }
 function dsInset(l){
  const e=dsById(l.id);
- return `<section id="deep" class="dsinset">${dsHeading(e,2)}<details class="dsfold"><summary>${icon('next',17)} <span>在本节展开精读</span></summary>${dsBody(e,false)}</details><a class="link dsalone" href="#deepseek/${e.id}">沿主线单独阅读 ${icon('right',16)}</a></section>`
+ return `<section id="deep" class="dsinset">${dsHeading(e,2)}${flowShort(e.id)}<details class="dsfold"><summary>${icon('next',17)} <span>在本节展开精读</span></summary>${dsBody(e,false)}</details><a class="link dsalone" href="#deepseek/${e.id}">沿主线单独阅读 ${icon('right',16)}</a></section>`
 }
 function dsArticle(e){
  data.dsLast=e.id;save();
  const index=dsIndex(e.id),l=byId(e.id),pr=dsEntries[index-1],nx=dsEntries[index+1];
  main.innerHTML=`<div class="wrap dsarticle prose">${crumb('<a href="#deepseek">DeepSeek 主线</a>　/　'+titles[l.c])}
  <article>${dsHeading(e,1)}<a class="dsbasic" href="#read/${l.id}">${icon('book',17)} 先补基础　${l.id} · ${l.title} ${icon('right',16)}</a>
- ${dsBody(e,true)}<details class="dsrefs"><summary>${icon('next',16)} 本篇术语</summary>${gloss(terms.filter(t=>t.l===l),false)}</details>
+ ${flowShort(e.id)}${dsBody(e,true)}<details class="dsrefs"><summary>${icon('next',16)} 本篇术语</summary>${gloss(terms.filter(t=>t.l===l),false)}</details>
  <details class="dsrefs"><summary>${icon('next',16)} 我的笔记 · 与基础课共享</summary>${notepad(l)}</details>
  <div class="pager"><a href="${pr?'#deepseek/'+pr.id:'#deepseek'}">${icon('left')} ${pr?'上一篇':'主线目录'}</a><a href="${nx?'#deepseek/'+nx.id:'#practice'}">${nx?'下一篇 · '+nx.title:'面试练习'} ${icon('right')}</a></div></article></div>`;
  bindDS();

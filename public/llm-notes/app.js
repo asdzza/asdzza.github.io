@@ -54,7 +54,7 @@ function home(){
  <p>从预训练、后训练到推理部署与 Agent，<br>结合真实工程案例、交互实验和面试题，逐步学懂大模型。</p>
  <div class="actions"><a class="btn primary" href="#read/${nextLesson().id}">${totalDone()===lessons.length?'重新阅读':data.last?'继续学习':'开始学习'} ${icon('right',20)}</a><button class="btn" data-do="toc">${icon('list',19)} 全部目录</button></div>
  </div><img class="hero-art" src="notebook.webp" alt="摊开的笔记本上，一张神经网络从纸面跃起" width="1140" height="685" fetchpriority="high"></div></section>
- <section class="wrap journey">${dsStrip()}<div class="section-title"><h2>${icon('path',27)}学习路线</h2>${progress()}</div>
+ <section class="wrap journey"><div class="fhome">${dsStrip()}${flowTeaser()}</div><div class="section-title"><h2>${icon('path',27)}学习路线</h2>${progress()}</div>
  <div class="cards">${chapters.map(c=>{let n=inCh(c).filter(l=>data.done[l.id]).length;return `<a class="card c${c}" href="#chapter/${c}">${art(c)}${label(c)}<h3>${titles[c]}</h3><p>${desc[c]}</p>
  <div>${icon('book',16)} ${n?n+' / 5 节':'5 节课'}<span></span>${icon('lab',16)} ${labs.filter(l=>l.id.startsWith(c+'-')).length} 个实验 <i>${icon('right',18)}</i></div></a>`}).join('')}</div></section>
  <section class="wrap below"><div class="section-title"><h2>${icon('book',26)}工程案例</h2><a href="#stories">全部 ${storyIds.length} 篇 ${icon('right',16)}</a></div>${storyGrid([9,15,18])}</section>
@@ -89,7 +89,7 @@ function lesson(l){
  <aside class="sidenav"><a href="#home">${icon('left',17)} 学习地图</a>${progress()}${toc(l.c)}</aside>
  <article class="bodytext"><div class="readhead"><a href="#chapter/${l.c}">${titles[l.c]}</a>${icon('next',14)} 第 ${l.i} 节 <button data-do="toc">${icon('list',16)} 目录</button><button data-do="pin" class="${data.pins[l.id]?'marked':''}">${icon('pin',16)} ${data.pins[l.id]?'已收藏':'收藏'}</button></div>
  <h1>${l.title}</h1><p class="lead">${inline(l.lead)}</p><button class="dspreview" data-jump="deep">${icon('path',18)} DeepSeek 实例　${dsById(l.id).title} ${icon('next',15)}</button>
- ${l.sections.map(([h,body],i)=>`<section id="s${i}"><h2>${h}</h2>${markdown(body)}</section>${i===Math.min(1,l.sections.length-1)&&lab?`<section id="demo">${experiment(lab)}</section>`:''}`).join('')}
+ ${flowShort(l.id)}${l.sections.map(([h,body],i)=>`<section id="s${i}"><h2>${h}</h2>${markdown(body)}</section>${i===Math.min(1,l.sections.length-1)&&lab?`<section id="demo">${experiment(lab)}</section>`:''}`).join('')}
  <section class="tip">${icon('light',22)}<div><strong>记住这一点</strong>${markdown(l.tip)}</div></section>
  ${dsInset(l)}${relatedStories(l.id)}<section id="quiz" class="panel">${quiz(l)}</section>
  <section id="interview"><h2>面试追问</h2>${question(l)}</section>
@@ -148,6 +148,7 @@ function search(){
  const res= q?[
  ...(matches(q,'DeepSeek V4.1 Flash 1214 V4.1-Flash 主线 精读')?[row('系列','DeepSeek V4.1-Flash · 从训练到上线','deepseek')]:[]),
  ...lessons.filter(l=>matches(q,l.title+' '+titles[l.c])).map(l=>row('课程',l.title,'read/'+l.id)),
+ ...flowIds.filter(k=>matches(q,flowGroups[k].join(" ")+" 动画 张量 演示 "+flows[k].tag+" "+flows[k].title+" "+flows[k].sub)).map(k=>row("动画",flowGroups[k][1]+" · "+flowGroups[k][2],"flow/"+k)),
  ...terms.filter(t=>matches(q,t.key+' '+t.name)).map(t=>row('术语',t.key+' · '+t.name,'terms/'+t.l.c+'/'+encodeURIComponent(t.key))),
  ...dsEntries.filter(e=>matches(q,e.title+' '+e.summary+' '+e.sections.flat().join(' ')+' '+(dsExtra[e.id]?.body||''))).map(e=>row('主线',e.id+' · '+e.title,'deepseek/'+e.id)),
  ...cases.flatMap((t,i)=>matches(q,JSON.stringify(t))?[row('专题',t.title,'case/'+i)]:[]),
@@ -160,11 +161,13 @@ function search(){
 }
 let current=null;
 function render(){
+ stopFlow();
  if(dialog.open)dialog.close();dialog.innerHTML='';let [page,id,anchor]=location.hash.slice(1).split('/');current=null;
  if(page==='read'&&byId(id))current=byId(id);
- head(page==='case'?(storyIds.includes(+id)?'stories':'practice'):Object.keys(pages).includes(page)?page:'home');
+ head(page==='flow'?'labs':page==='case'?(storyIds.includes(+id)?'stories':'practice'):Object.keys(pages).includes(page)?page:'home');
  let title=current?.title||pages[page]||'';
  if(current)lesson(current);
+ else if(page==='flow'){title=flowIds.includes(id)?flows[id].title:'分步动画';flowPage(id,anchor)}
  else if(page==='deepseek'){const e=dsById(id);title=e?.title||'DeepSeek V4.1-Flash';e?dsArticle(e):dsHub()}
  else if(page==='chapter'&&chapters.includes(+id)){chapter(+id);title=titles[+id]}
  else if(page==='stories')stories(/^[0-2]$/.test(id)?id:undefined);
@@ -198,7 +201,7 @@ document.addEventListener('click',e=>{
  if(d.rate){data.ratings[d.rate]=+d.score;save();b.parentElement.querySelectorAll('button').forEach(t=>t.classList.toggle('chosen',t===b));toast(+d.score===2?'已标为掌握':'已加入待复习');if(dialog.open){const card=document.querySelector('#pool [data-rate="'+d.rate+'"]');if(card)card.parentElement.querySelectorAll('button').forEach(t=>t.classList.toggle('chosen',t.dataset.score===d.score))}if(['#practice/master','#practice/review'].includes(location.hash)&&!dialog.open){const y=scrollY;practice(location.hash.split('/')[1]);scrollTo(0,y)}}
  switch(d.do){
  case 'theme':document.documentElement.classList.toggle('dark');try{localStorage.setItem('llm-skin',dark()?'dark':'light')}catch{}b.innerHTML=icon(dark()?'sun':'moon',21);b.setAttribute('aria-label','切换'+(dark()?'浅':'深')+'色模式');break;
- case 'toc':modal('<a class="dsjump" href="#deepseek">DeepSeek V4.1-Flash 主线 →</a>'+toc(current?.c||nextLesson().c),'全部目录');break;
+ case 'toc':modal('<a class="dsjump" href="#deepseek">DeepSeek V4.1-Flash 主线 →</a><a class="dsjump" href="#flow">张量与数据流 · 9 组分步动画 →</a>'+toc(current?.c||nextLesson().c),'全部目录');break;
  case 'search':search();break;
  case 'close':dialog.close();break;
  case 'pin':{let pin=data.pins[current.id]=!data.pins[current.id];save();b.innerHTML=icon('pin',16)+(pin?'已收藏':'收藏');b.classList.toggle('marked',pin);toast(pin?'已收藏到「我的笔记」':'已取消收藏');break}
