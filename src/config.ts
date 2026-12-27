@@ -11,14 +11,14 @@ export type AccentStyle = 'teal' | 'blue' | 'violet' | 'amber';
 export type ColorMode = 'light' | 'dark';
 
 /**
- * 外观默认值。读者也可以在页面右下角的「外观」面板或顶栏切换亮暗色，
+ * 外观默认值。读者也可通过顶栏的「外观」面板和亮暗开关自行设置，
  * 选择会保存在浏览器本地；这里改的是所有访客看到的默认值。
  */
 export const theme = {
   mode: 'light' as ColorMode,
   background: 'paper' as BackgroundStyle,
-  font: 'editorial' as FontStyle,
-  accent: 'teal' as AccentStyle,
-  radius: 12,
+  font: 'modern' as FontStyle,
+  accent: 'blue' as AccentStyle,
+  radius: 16,
   showThemePanel: true,
 };

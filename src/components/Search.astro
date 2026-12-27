@@ -1,0 +1,256 @@
+<dialog id="site-search" aria-label="全站搜索">
+  <div class="search-bar">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5" />
+    </svg>
+    <input type="search" placeholder="搜索笔记、项目、标签…" aria-label="搜索笔记、项目和标签"
+      maxlength="120" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="true"
+      autocomplete="off" spellcheck="false" autofocus />
+    <button type="button" aria-label="关闭搜索">关闭</button>
+  </div>
+  <div class="search-status" role="status"></div>
+  <div id="search-results" role="listbox" aria-label="搜索结果"></div>
+  <div class="search-help" aria-hidden="true">
+    <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span>
+    <span><kbd>Enter</kbd> 打开</span>
+    <span><kbd>Esc</kbd> 关闭</span>
+  </div>
+  <template>
+    <a role="option" tabindex="-1" aria-selected="false">
+      <small></small>
+      <span><strong></strong><span class="excerpt"></span></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </template>
+</dialog>
+
+<script>
+  import type { SearchEntry } from '../pages/search-index.json';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#site-search')!;
+  const input = dialog.querySelector('input')!;
+  const results = dialog.querySelector<HTMLElement>('#search-results')!;
+  const status = dialog.querySelector<HTMLElement>('.search-status')!;
+  const template = dialog.querySelector('template')!;
+  let entries: SearchEntry[] | undefined;
+  let loading = false;
+  let selected = -1;
+
+  function select(index: number, scroll = false) {
+    const row = results.children[index];
+    if (!row || selected === index) return;
+    results.children[selected]?.setAttribute('aria-selected', 'false');
+    selected = index;
+    row.setAttribute('aria-selected', 'true');
+    input.setAttribute('aria-activedescendant', row.id);
+    if (scroll) row.scrollIntoView({ block: 'nearest' });
+  }
+
+  // Require every term to match, prioritizing titles over metadata and body text.
+  function score(entry: SearchEntry, words: string[]) {
+    const fields = [entry.title, entry.keywords, entry.description, entry.body];
+    let total = 0;
+    for (const word of words) {
+      const field = fields.findIndex((s) => s?.toLowerCase().includes(word));
+      if (field < 0) return 0;
+      total += 4 - field;
+    }
+    return total;
+  }
+
+  function excerpt(entry: SearchEntry, words: string[]) {
+    const summary = entry.description || entry.body || '';
+    if (!entry.body || words.some((word) => summary.toLowerCase().includes(word))) return summary;
+    const text = entry.body.toLowerCase();
+    const match = words.find((word) => text.includes(word));
+    if (!match) return summary;
+    const start = Math.max(0, text.indexOf(match) - 10);
+    return (start ? '…' : '') + entry.body.slice(start, start + 100);
+  }
+
+  // Use text nodes for both queries and article content, including markup-like characters.
+  function highlight(target: Element, text: string, words: string[]) {
+    const lower = text.toLowerCase();
+    let offset = 0;
+    while (offset < text.length) {
+      const matches = words.map(word => ({ word, start: lower.indexOf(word, offset) }))
+        .filter(match => match.start >= 0).sort((a, b) => a.start - b.start);
+      if (!matches.length) break;
+      const { start, word } = matches[0];
+      const mark = document.createElement('mark');
+      mark.textContent = text.slice(start, start + word.length);
+      target.append(text.slice(offset, start), mark);
+      offset = start + word.length;
+    }
+    target.append(text.slice(offset));
+  }
+
+  function render() {
+    if (!entries) return;
+    const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const matches = words.length
+      ? entries.map(entry => ({ entry, rank: score(entry, words) }))
+          .filter(item => item.rank > 0)
+          .sort((a, b) => b.rank - a.rank)
+          .map(item => item.entry)
+      : entries.filter(entry => entry.kind === '页面');
+
+    selected = -1;
+    input.removeAttribute('aria-activedescendant');
+    status.textContent = !words.length ? '快速访问' : matches.length
+      ? `找到 ${matches.length} 条结果` : '没有找到匹配的内容，试试其他关键词。';
+    results.replaceChildren(...matches.map((entry, index) => {
+      const row = document.importNode(template.content.firstElementChild!, true) as HTMLAnchorElement;
+      row.id = `search-option-${index}`;
+      row.href = entry.href;
+      row.querySelector('small')!.textContent = entry.kind;
+      highlight(row.querySelector('strong')!, entry.title, words);
+      highlight(row.querySelector('.excerpt')!, excerpt(entry, words).slice(0, 100), words);
+      if (row.origin !== location.origin) row.querySelector('.arrow')!.textContent = '↗';
+      row.addEventListener('pointermove', event => {
+        if (event.pointerType === 'mouse') select(index);
+      });
+      return row;
+    }));
+    results.scrollTop = 0;
+    select(0);
+  }
+
+  async function openSearch() {
+    if (!dialog.open) {
+      input.value = '';
+      dialog.showModal();
+    }
+    input.focus();
+    input.select();
+    if (loading) return;
+    if (!entries) {
+      loading = true;
+      status.textContent = '正在加载搜索索引…';
+      try {
+        const response = await fetch('/search-index.json');
+        if (!response.ok) throw new Error();
+        entries = await response.json();
+      } catch {
+        status.textContent = '暂时无法加载搜索索引，请检查网络后重新打开搜索。';
+      } finally {
+        loading = false;
+      }
+    }
+    render();
+  }
+
+  document.getElementById('open-search')?.addEventListener('click', openSearch);
+  document.addEventListener('keydown', event => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !event.isComposing) {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+  dialog.querySelector('button')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog || (event.target as Element).closest('a')) dialog.close();
+  });
+  input.addEventListener('input', render);
+  input.addEventListener('keydown', event => {
+    if (event.isComposing || event.keyCode === 229) return;
+    const count = results.childElementCount;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      dialog.close();
+    } else if (count && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      event.preventDefault();
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      select((selected + delta + count) % count, true);
+    } else if (event.key === 'Enter' && selected >= 0) {
+      event.preventDefault();
+      (results.children[selected] as HTMLAnchorElement).click();
+    }
+  });
+</script>
+
+<style>
+  :global(html:has(#site-search[open])) { overflow: hidden; }
+  dialog {
+    width: min(580px, 100% - 28px);
+    max-height: min(76dvh, 590px);
+    margin: 12dvh auto auto;
+    padding: 0;
+    border: 1px solid var(--line, var(--border));
+    border-radius: calc(var(--radius) + 4px);
+    color: var(--text);
+    background: var(--surface-solid, var(--surface));
+    box-shadow: 0 20px 80px #09162238;
+  }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog::backdrop { background: #09162261; backdrop-filter: blur(4px); }
+  .search-bar, .search-help {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    padding: 12px 18px;
+  }
+  .search-bar { border-bottom: 1px solid var(--line, var(--border)); }
+  input {
+    background: transparent;
+    font: inherit;
+    font-size: 16px;
+    color: var(--text);
+    padding: 0;
+    border: none;
+    outline: none;
+    min-width: 0;
+    flex: 1;
+  }
+  .search-bar:focus-within > svg { color: var(--accent); }
+  button {
+    display: grid;
+    place-items: center;
+    background: none;
+    color: inherit;
+    border: 0;
+    border-radius: 8px;
+    font-size: 14px;
+    width: 48px;
+    height: 36px;
+    margin-right: -7px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--accent); background: var(--accent-soft); }
+  .search-status { padding: 14px 20px 8px; font-size: 13px; color: var(--muted); }
+  #search-results { overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 10px; }
+  #search-results a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 12px;
+    color: var(--text);
+    font-size: 15px;
+    border-radius: var(--radius);
+    line-height: 1.6;
+    text-decoration: none;
+  }
+  #search-results a[aria-selected="true"] { background: var(--accent-soft); }
+  #search-results a[aria-selected="true"] strong, .arrow { color: var(--accent); }
+  strong, .excerpt { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  strong { font-weight: 600; }
+  #search-results :global(mark) {
+    color: var(--text);
+    background: color-mix(in srgb, #ffc650 40%, transparent);
+    border-radius: 3px;
+  }
+  small, .excerpt { color: var(--muted); font-size: 13px; }
+  .search-help {
+    border-top: 1px solid var(--line, var(--border));
+    gap: 18px;
+    font-size: 12px;
+  }
+  kbd { padding: 2px 5px; border: 1px solid var(--line, var(--border)); border-radius: 4px; }
+  @media (max-width: 600px), (max-height: 510px) {
+    dialog { margin-top: 4dvh; max-height: 88dvh; }
+    .search-help { display: none; }
+    #search-results a { gap: 9px; }
+  }
+</style>

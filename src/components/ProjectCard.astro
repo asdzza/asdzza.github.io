@@ -1,30 +1,36 @@
 ---
 import type { Project } from '../data/projects';
+import Icon from './Icon.astro';
 
 interface Props {
   project: Project;
+  compact?: boolean;
 }
-
-const { project } = Astro.props;
-const href = project.detail ?? project.href;
-const isDetail = Boolean(project.detail);
+const { project, compact = false } = Astro.props;
+const href = project.detail ?? project.demo ?? project.href;
+const external = !project.detail;
+const Heading = compact ? 'h3' : 'h2';
 ---
-
-<a
-  class="project-card"
-  href={href}
-  target={isDetail ? undefined : '_blank'}
-  rel={isDetail ? undefined : 'noopener'}
->
-  <div class="project-card-top">
-    <h3>{project.title}</h3>
-    <span class="project-year">{project.year}</span>
-  </div>
-  <p>{project.description}</p>
-  <div class="project-card-foot">
-    <div class="tag-row tags">
-      {project.tags.map((tag) => <span class="tag">{tag}</span>)}
+<article class="project-card">
+  {project.cover && <img src={project.cover} width="900" height="300" alt="" class="cover" />}
+  <div class="project-body">
+    <Heading class="project-title">
+      <a href={href} aria-label={project.demo && !project.detail ? `试玩《${project.title}》` : undefined} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+        {project.title}
+        <Icon name={external ? 'upRight' : 'right'} size={19} />
+      </a>
+    </Heading>
+    <p>{compact ? project.summary ?? project.description : project.description}</p>
+    <div class="project-meta">
+      <div class="tag-row">
+        {(compact ? project.tags.slice(0,2) : project.tags).map(tag => <span class="tag">{tag}</span>)}
+      </div>
+      {project.demo && !project.detail && <span aria-hidden="true" class="play">试玩 ↗</span>}
+      {href !== project.href && (
+        <a class="repo" title="查看源码" href={project.href} aria-label={`${project.title} 的 GitHub 源码`} target="_blank" rel="noopener">
+          <Icon name="github" size={18} />
+        </a>
+      )}
     </div>
-    <span class="project-more">{isDetail ? '阅读笔记 →' : 'GitHub ↗'}</span>
   </div>
-</a>
+</article>

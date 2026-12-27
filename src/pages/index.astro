@@ -2,63 +2,50 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/PostList.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import Icon from '../components/Icon.astro';
 import { site } from '../config';
 import { getPosts } from '../utils';
 import { projects } from '../data/projects';
 
-const posts = await getPosts();
-const latest = posts.slice(0, 5);
+const latest = (await getPosts()).slice(0, 5);
 ---
 
 <BaseLayout>
-  <section class="hero note-sheet">
-    <div class="hero-main">
-      <p class="eyebrow">DIGITAL GARDEN · NOTES</p>
-      <h1>{site.title}</h1>
-      <p class="lead">
-        关注 LLM / Agent 安全。这里记录学习笔记、论文阅读、实验复现与开源小工具。
-      </p>
-
-      <div class="note-props" aria-label="站点概览">
-        <span class="prop-chip"><span class="prop-key">方向</span> LLM / Agent 安全</span>
-        <span class="prop-chip"><span class="prop-key">笔记</span> {posts.length} 篇</span>
-        <span class="prop-chip"><span class="prop-key">项目</span> {projects.length} 个</span>
-      </div>
-
-      <p class="motto">In a nutshell, enjoy yourself.</p>
-
+  <section class="hero" aria-labelledby="intro">
+    <div>
+      <h1 id="intro">Hi，我是 <span>{site.title}<svg aria-hidden="true" viewBox="0 0 248 17" preserveAspectRatio="none">
+        <path d="M3 13 Q105 -2 243 6 Q248 8 244 10 Q122 7 5 17 Q0 17 3 13" fill="currentColor" />
+      </svg></span><svg class="spark" viewBox="0 0 23 24" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#e39a13" d="M8 4h3v5h2v2h5v3h-5v2h-2v5H8v-5H6v-2H1v-3h5V9h2Z" />
+        <path fill="#ffd351" d="M9 6h1v4h2v2h4v1h-4v2h-2v4H9v-4H7v-2H3v-1h4v-2h2Z" />
+        <path fill="currentColor" d="M18 0h2v3h3v2h-3v3h-2V5h-3V3h3ZM18 17h2v2h2v2h-2v2h-2v-2h-2v-2h2Z" />
+      </svg></h1>
+      <p>在浙江大学读研，关注 <strong>LLM / Agent 安全</strong>。<br />这里记录我的学习笔记、实验复现和开源项目。</p>
       <div class="hero-links">
-        <a class="btn" href="/projects/">浏览项目</a>
-        <a class="btn ghost" href="/blog/">全部笔记</a>
-        <a class="btn subtle" href={site.github} target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn" href="/blog/"><Icon name="book" />浏览笔记</a>
+        <a class="btn ghost" href={site.github} target="_blank" rel="noopener">
+          <Icon name="github" size={19} />GitHub<Icon name="upRight" size={15} />
+        </a>
       </div>
     </div>
-    <div class="hero-aside" aria-hidden="true">
-      <img class="hero-avatar" src="/avatar.jpg" alt="" width="108" height="108" />
-    </div>
+    <img src="/desk.webp" alt="复古电脑旁睡着一只橘猫" width="1050" height="700" fetchpriority="high" />
   </section>
 
-  <section class="section">
+  <section class="section" aria-labelledby="projects">
     <div class="section-head">
-      <h2 class="section-title">
-        <span class="section-idx">01</span>
-        项目
-      </h2>
-      <a class="section-more" href="/projects/">查看全部 →</a>
+      <h2 id="projects"><Icon name="folder" size={25} />精选项目</h2>
+      <a href="/projects/">全部项目 <Icon name="right" size={16} /></a>
     </div>
     <div class="project-list">
-      {projects.slice(0, 3).map((project) => <ProjectCard project={project} />)}
+      {projects.slice(0, 3).map(project => <ProjectCard project={project} compact />)}
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" aria-labelledby="notes">
     <div class="section-head">
-      <h2 class="section-title">
-        <span class="section-idx">02</span>
-        最新笔记
-      </h2>
-      <a class="section-more" href="/blog/">全部 {posts.length} 篇 →</a>
+      <h2 id="notes"><Icon name="book" size={25} />最新笔记</h2>
+      <a href="/blog/">全部笔记 <Icon name="right" size={16} /></a>
     </div>
-    <PostList posts={latest} />
+    <PostList posts={latest} compact />
   </section>
 </BaseLayout>

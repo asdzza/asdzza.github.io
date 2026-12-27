@@ -3,7 +3,7 @@ title: "LIME 文本解释的理解与复现"
 date: 2023-08-03
 category: "课外实验"
 tags: ["srtp"]
-description: "Local interpretable model-agnostic explanations (LIME)是通过建立一个局部代理模型来近似解释黑盒模型的预测结果。且并不仅仅是基于…"
+description: "随机森林把一篇新闻分到某个类别时，依赖的是正文还是邮件头？用 LIME 找出影响预测的关键词。"
 ---
 ### 1、关于LIME：
 

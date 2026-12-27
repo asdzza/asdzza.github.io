@@ -8,14 +8,14 @@ import { projects } from '../../data/projects';
   <div class="page-head">
     <p class="eyebrow">PROJECTS</p>
     <h1>项目</h1>
-    <p>围绕 Codex、LLM 安全与兴趣写的小工具与实验，源码均托管在 GitHub。</p>
+    <p>我做的开源工具和小游戏。点开项目看使用说明，或直接试玩《撞个正着》。</p>
   </div>
 
-  <div class="project-list" style="margin-top: 24px;">
+  <div class="project-list gallery">
     {projects.map((project) => <ProjectCard project={project} />)}
   </div>
 
-  <p style="margin-top: 28px; color: var(--muted); font-size: 14px;">
+  <p class="more-projects">
     更多实验性代码见 <a href="https://github.com/asdzza" target="_blank" rel="noopener">github.com/asdzza</a>。
   </p>
 </BaseLayout>

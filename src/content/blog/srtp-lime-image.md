@@ -3,7 +3,7 @@ title: "srtp-lime-image 图像解释的理解与复现"
 date: 2023-08-11
 category: "课外实验"
 tags: ["srtp"]
-description: "在上一篇博客srtp-lime文本解释的理解与复现中，我整理了LIME算法的原理及在文本分类模型中的应用。本篇博客主要介绍基于keras框架下的图像分析。"
+description: "用 Keras 加载 Inception v3，再用 LIME 找出影响图像分类结果的区域。"
 ---
 ## LIME算法：图像分类解释器
 

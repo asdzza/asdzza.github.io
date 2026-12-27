@@ -8,30 +8,31 @@ import { site } from '../config';
     <img class="avatar" src="/avatar.jpg" alt="lxyaaada 的头像" width="76" height="76" />
     <div>
       <h1>{site.title}</h1>
-      <p class="role">Digital Garden · LLM / Agent Security</p>
+      <p class="role">LLM / Agent Security</p>
     </div>
   </header>
 
-  <div class="facts note-callout">
-    <p><strong>方向</strong>LLM / Agent 安全</p>
-    <p><strong>GitHub</strong><a href={site.github} target="_blank" rel="noopener">@asdzza</a></p>
-  </div>
-
   <div class="prose">
-    <h2>关于这里</h2>
     <p>
-      信息安全背景，目前在浙江大学读研，主要关注 LLM / Agent 安全。
+      你好，我是 {site.title}。我学的是信息安全，目前在浙江大学读研，主要关注 LLM 和 Agent 安全。
     </p>
     <p>
-      习惯把学到的东西整理成公开笔记：从机器学习、算法题，到安全复现与日常顺手写的小工具。写得不一定完备，但尽量把思路和细节写清楚。
+      我习惯把学到的东西整理成公开笔记，内容从机器学习、算法题，到安全实验和日常顺手写的小工具。写得不一定完备，但尽量把思路和细节写清楚。
     </p>
 
-    <h2>目录</h2>
+    <h2>我在做什么</h2>
+    <p>用 Codex 写代码时，我常常想弄清两个问题。它实际调用的是哪个模型？怎么让 ChatGPT 直接看代码和日志，少一点来回复制？</p>
+    <p>围绕这两个问题，我写了
+      <a href="/projects/codex-fingerprint-check/">Codex Fingerprint Check</a> 和
+      <a href="/projects/gptchat-for-codex/">GPTChat for Codex</a>。
+      闲下来也写游戏，比如这款滑块解谜游戏<a href="https://asdzza.github.io/h5_game/">《撞个正着》</a>。
+    </p>
+    <h2>从哪里读起</h2>
     <ul>
-      <li><a href="/blog/">笔记</a>：学习记录、实验复现与零散总结。</li>
-      <li><a href="/projects/">项目</a>：围绕 Codex、安全研究与兴趣写的小工具与实验。</li>
+      <li>想了解机器学习模型如何作出预测，可以先读 LIME 的<a href="/blog/srtp-lime-text/">文本解释</a>和<a href="/blog/srtp-lime-image/">图像解释</a>实验。</li>
+      <li>想知道这个网站是怎么搭起来的，可以读<a href="/blog/rebuild-with-astro/">《用 Astro 重建个人主页》</a>。</li>
     </ul>
-
+    <p>可以在 <a href={site.github} target="_blank" rel="noopener">GitHub 上找到我</a>，也可以通过 <a href="/rss.xml">RSS 订阅笔记</a>。</p>
     <blockquote>
       <p>In a nutshell, enjoy yourself.</p>
     </blockquote>

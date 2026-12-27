@@ -1,40 +1,33 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { formatDate, isoDate, tagHref } from '../utils';
+import { formatDate, isoDate, readingTime, tagHref } from '../utils';
+import Icon from './Icon.astro';
 
 interface Props {
   posts: CollectionEntry<'blog'>[];
-  showDescription?: boolean;
+  compact?: boolean;
 }
-
-const { posts, showDescription = true } = Astro.props;
+const { posts, compact = false } = Astro.props;
 ---
 
-<ul class="post-list">
-  {
-    posts.map((post) => (
-      <li class="post-item">
-        <time class="post-date" datetime={isoDate(post.data.date)}>
-          {formatDate(post.data.date)}
-        </time>
-        <div>
-          <a class="post-link" href={`/blog/${post.id}/`}>
-            {post.data.title}
-          </a>
-          {showDescription && post.data.description && (
-            <p class="post-desc">{post.data.description}</p>
-          )}
-          {post.data.tags.length > 0 && (
-            <div class="tag-row">
-              {post.data.tags.map((tag) => (
-                <a class="tag" href={tagHref(tag)}>
-                  {tag}
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-      </li>
-    ))
-  }
+<ul class:list={['post-list', { compact }]}>
+  {posts.map(({ id, data, body }) => (
+    <li class="post-item">
+      {compact && <Icon name="file" size={19} />}
+      <div class="post-info">
+        <a class="post-link" href={`/blog/${id}/`}>{data.title}</a>
+        {!compact && data.description && <p class="post-desc">{data.description}</p>}
+        {!compact && data.tags.length > 0 && (
+          <div class="tag-row">
+            {data.tags.map(tag => <a class="tag" href={tagHref(tag)}>{tag}</a>)}
+          </div>
+        )}
+      </div>
+      {compact && data.tags[0] && <a class="tag" href={tagHref(data.tags[0])}>{data.tags[0]}</a>}
+      <div class="post-stats">
+        <time datetime={isoDate(data.date)}>{formatDate(data.date)}</time>
+        {!compact && <span><Icon name="clock" size={14} /> {readingTime(body)} 分钟</span>}
+      </div>
+    </li>
+  ))}
 </ul>

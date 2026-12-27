@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import ReadingTools from '../../components/ReadingTools.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { categoryHref, formatDate, getPosts, isoDate, readingTime, tagHref } from '../../utils';
 
@@ -12,7 +13,7 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 
 const posts = await getPosts();
 const index = posts.findIndex((item) => item.id === post.id);
@@ -22,8 +23,8 @@ const minutes = readingTime(post.body);
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description}>
-  <article class="post">
-    <a class="back" href="/blog/">← 文章</a>
+  <article class="post" id="note-top">
+    <a class="back" href="/blog/">← 全部笔记</a>
 
     <header class="post-header">
       <h1>{post.data.title}</h1>
@@ -51,9 +52,9 @@ const minutes = readingTime(post.body);
       }
     </header>
 
-    <div class="prose">
+    <ReadingTools headings={headings}>
       <Content />
-    </div>
+    </ReadingTools>
 
     {
       (newer || older) && (
@@ -79,3 +80,7 @@ const minutes = readingTime(post.body);
     }
   </article>
 </BaseLayout>
+
+<style>
+  #note-top { scroll-margin-top: 90px; }
+</style>
