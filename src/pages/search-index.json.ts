@@ -25,6 +25,7 @@ function prose(markdown: string) {
 export async function GET() {
   const posts = await getPosts();
   const entries: SearchEntry[] = [
+    { kind: '页面', title: '大模型学习手记', href: '/llm-notes/', description: '从零学习大模型训练、推理部署与智能体，附工程案例、交互实验、术语表和面试题。', keywords: 'LLM Transformer 预训练 后训练 微调 对齐 GPU 显存 推理 部署 RAG Agent 智能体 面试 学习地图 课程' },
     { kind: '页面', title: '全部笔记', href: '/blog/', keywords: '归档 blog' },
     { kind: '页面', title: '全部项目', href: '/projects/', keywords: '开源 projects' },
     { kind: '页面', title: '关于我', href: '/about/', keywords: `${site.title} asdzza 浙江大学 大语言模型 智能体 LLM Agent 安全 about` },

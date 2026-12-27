@@ -34,6 +34,18 @@ const notes = posts.filter(post => !lime.includes(post)).slice(0, 4);
       <a href="/projects/">全部项目 <Icon name="right" size={15} /></a>
     </div>
     <div class="project-list">
+      <article class="project-entry">
+        <time datetime="2026">2026</time>
+        <div class="project-content">
+          <h3 class="project-title"><a href="/llm-notes/">大模型学习手记</a></h3>
+          <div class="project-links">
+            <a href="/llm-notes/">学习地图</a>
+            <a href="/llm-notes/#stories">工程案例</a>
+            <a href="/llm-notes/#practice">面试练习</a>
+          </div>
+          <p>从预训练到推理部署与 Agent，结合公开技术报告、交互实验和代码梳理大模型的工作原理。</p>
+        </div>
+      </article>
       {selected.map(project => <ProjectCard project={project} compact />)}
       {lime.length > 0 && (
         <article class="project-entry">
