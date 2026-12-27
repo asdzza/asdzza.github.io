@@ -23,17 +23,18 @@ const icons={
 };
 const icon=(name,size=18)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
 const titles=['','大模型基础','预训练','后训练与对齐','推理与部署','评测与应用','Agent 智能体'];
-const desc=['','从分词到 Transformer，看模型如何生成语言。','从语料清洗到多卡训练，看模型如何学到知识。','通过指令微调和偏好学习，让模型按人的意图回答。','算清显存与延迟，让模型稳定、高效地服务用户。','用评测发现问题，借助检索让回答更有依据。','让模型调用工具、制定计划，完成多步任务。'];
+const desc=['','小舟收到一张截图，模型怎样读图、读字，写出回答？','把公告变成训练样本，再算清多卡训练的开销。','用示范和反馈，让小舟学会按要求回答。','一百人同时提问，怎样分配显存、缩短等待？','用检索找到最新公告，验证每个回答的依据。','从查询余位到核对回执，让小舟办好一次预约。'];
 const chapters=[1,2,3,4,5,6],pad=n=>String(n).padStart(2,'0');
 const lessons=chapters.flatMap(c=>BOOK[c].map((l,i)=>({...l,c,i:i+1,id:c+'-'+(i+1)})));
 const byId=id=>lessons.find(l=>l.id===id), inCh=c=>lessons.filter(l=>l.c==c);
-const terms=lessons.flatMap(l=>[...l.terms.map(([key,name,def])=>({key,name,def,l})),...dsById(l.id).terms.map(([key,name,def])=>({key,name,def,l,ds:true}))]);
+const terms=lessons.flatMap(l=>l.terms.map(([key,name,def])=>({key,name,def,l})));
 const repo='https://github.com/asdzza/asdzza.github.io/tree/main/public/llm-notes';
 const pages={home:'学习地图',stories:'工程案例',labs:'交互实验',practice:'面试练习',terms:'术语速查',notes:'我的笔记'};
 const main=$('main'),dialog=$('dialog');
 const key='llm-notes-v1', dark=()=>document.documentElement.classList.contains('dark');
 let data={done:{},answers:{},notes:{},pins:{},ratings:{}},warn=false;
 try{Object.assign(data,JSON.parse(localStorage.getItem(key))||{})}catch{warn=true}
+if(!byId(data.last)&&byId(data.dsLast))data.last=data.dsLast;
 let timer;
 function toast(s){$('#toast').textContent=s;$('#toast').className='on';clearTimeout(timer);timer=setTimeout(()=>$('#toast').className='',2500)}
 function save(){try{localStorage.setItem(key,JSON.stringify(data));warn=false}catch{warn=true;toast('浏览器无法保存，请及时导出笔记')}}
@@ -49,17 +50,15 @@ const nextLesson=()=>{let last=byId(data.last);return (last&&!data.done[last.id]
 const progress=()=>`<div class="progress">学习进度 <span class="track"><i style="width:${totalDone()/lessons.length*100}%"></i></span> <b>${totalDone()} <em>/ ${lessons.length} 节</em></b></div>`;
 function home(){
  main.innerHTML=`<section class="hero"><div class="wrap intro"><div class="welcome">
- <div class="overline">LLM FIELD NOTES</div>
+ <div class="overline">LLM FIELD NOTES　/　DEEPSEEK V4.1-FLASH</div>
  <h1>大模型<span>学习手记<svg aria-hidden="true" viewBox="0 0 260 18" preserveAspectRatio="none"><path d="M1 13Q85 -1 202 4Q274 8 254 13Q154 7 25 17Q-3 18 1 13" fill="#ffb037"/><path d="M40 14Q116 6 229 15" stroke="#ffb037" fill="none" stroke-width="2"/></svg></span></h1>
- <p>从预训练、后训练到推理部署与 Agent，<br>结合真实工程案例、交互实验和面试题，逐步学懂大模型。</p>
+ <p>跟着 DeepSeek 学训练、推理部署与 Agent。<br>从预测下一个词，到让校园助手小舟办好一次预约。</p>
  <div class="actions"><a class="btn primary" href="#read/${nextLesson().id}">${totalDone()===lessons.length?'重新阅读':data.last?'继续学习':'开始学习'} ${icon('right',20)}</a><button class="btn" data-do="toc">${icon('list',19)} 全部目录</button></div>
  </div><img class="hero-art" src="notebook.webp" alt="摊开的笔记本上，一张神经网络从纸面跃起" width="1140" height="685" fetchpriority="high"></div></section>
- <section class="wrap journey"><div class="fhome">${dsStrip()}${flowTeaser()}</div><div class="section-title"><h2>${icon('path',27)}学习路线</h2>${progress()}</div>
+ <section class="wrap journey"><div class="section-title"><h2>${icon('path',27)}学习路线</h2>${progress()}</div>
  <div class="cards">${chapters.map(c=>{let n=inCh(c).filter(l=>data.done[l.id]).length;return `<a class="card c${c}" href="#chapter/${c}">${art(c)}${label(c)}<h3>${titles[c]}</h3><p>${desc[c]}</p>
  <div>${icon('book',16)} ${n?n+' / 5 节':'5 节课'}<span></span>${icon('lab',16)} ${labs.filter(l=>l.id.startsWith(c+'-')).length} 个实验 <i>${icon('right',18)}</i></div></a>`}).join('')}</div></section>
- <section class="wrap below"><div class="section-title"><h2>${icon('book',26)}工程案例</h2><a href="#stories">全部 ${storyIds.length} 篇 ${icon('right',16)}</a></div>${storyGrid([9,15,18])}</section>
- <section class="wrap below"><div class="section-title"><h2>${icon('lab',26)}交互实验</h2><a href="#labs">全部 ${labs.length} 个实验 ${icon('right',16)}</a></div>${labCards([labs[1],labs.find(x=>x.id==='4-3'),labs.find(x=>x.id==='6-1')])}</section>
- <section class="wrap below"><div class="section-title"><h2>${icon('book',26)}大模型技术路线</h2><a href="#practice">分岗位练习 ${icon('right',16)}</a></div>${caseList()}</section>`;
+ `;
 }
 function lessonList(c,compact=false){
  return inCh(c).map(l=>`<a class="lesson-link ${current?.id===l.id?'active':''}" href="#read/${l.id}"><b>${data.done[l.id]?icon('check',17):pad(l.i)}</b><span>${l.title}${compact?'':`<small>${inline(l.lead)}</small>`}</span>${compact?'':icon('next')}</a>`).join('');
@@ -68,7 +67,7 @@ function toc(c){return `<div class="list">${chapters.map(n=>`<details ${n===c?'o
 const crumb=t=>`<div class="crumb"><a href="#home">学习地图</a>${icon('next',14)} ${t}</div>`;
 function chapter(c){
  const go=inCh(c).find(l=>!data.done[l.id])||inCh(c)[0];
- main.innerHTML=`<div class="wrap narrow c${c}">${crumb(titles[c])}<section class="chapter">${art(c)}${label(c)}<h1>${titles[c]}</h1><p>${desc[c]}</p><a class="btn primary" href="#read/${go.id}">${go.i>1?'继续':'开始'}本章 ${icon('right')}</a></section><div class="section-title"><h2>本章目录</h2><span>已完成 ${inCh(c).filter(l=>data.done[l.id]).length} / 5 节</span></div><div class="panel">${lessonList(c)}</div><a class="dsjump" href="#deepseek/${c}-1">${icon('path',19)} DeepSeek 主线 · ${dsStages[c]} ${icon('right')}</a><div class="pager"><a href="#practice/${c}">本章面试题 ${icon('right')}</a><a href="${c<6?'#chapter/'+(c+1):'#home'}">${c<6?'下一章 · '+titles[c+1]:'回到学习地图'} ${icon('right')}</a></div></div>`
+ main.innerHTML=`<div class="wrap narrow c${c}">${crumb(titles[c])}<section class="chapter">${art(c)}${label(c)}<h1>${titles[c]}</h1><p>${desc[c]}</p><a class="btn primary" href="#read/${go.id}">${go.i>1?'继续':'开始'}本章 ${icon('right')}</a></section><div class="section-title"><h2>本章目录</h2><span>已完成 ${inCh(c).filter(l=>data.done[l.id]).length} / 5 节</span></div><div class="panel">${lessonList(c)}</div><div class="pager"><a href="#practice/${c}">本章面试题 ${icon('right')}</a><a href="${c<6?'#chapter/'+(c+1):'#home'}">${c<6?'下一章 · '+titles[c+1]:'回到学习地图'} ${icon('right')}</a></div></div>`
 }
 const inline=s=>esc(s).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
 function markdown(s){
@@ -80,27 +79,6 @@ const refs=arr=>arr.map(([name,url])=>`<a class="ref" target="_blank" rel="noope
 function quiz(l){
  const [q,opts,ans,why]=l.quiz, sel=data.answers[l.id], has=sel!==undefined;
  return `<div class="eyebrow">随堂测验</div><h3>${inline(q)}</h3>${opts.map((o,i)=>`<button data-answer="${i}" class="option ${sel===i?sel===ans?'good':'bad':''}"><b>${'ABCDEF'[i]}</b>${inline(o)}</button>`).join('')}${has?`<p role="status"><strong>${sel===ans?'答对了！':'再想一想。'}</strong> ${inline(why)}</p><button class="link" data-do="resetQuiz">${icon('rotate',16)} 重新作答</button>`:''}`;
-}
-function lesson(l){
- data.last=l.id;save();
- const n=lessons.indexOf(l),prev=lessons[n-1],next=lessons[n+1],lab=labs.find(v=>v.id===l.id);
- const anchors=l.sections.map(a=>a[0]);if(lab)anchors.splice(Math.min(2,anchors.length),0,'动手实验');
- main.innerHTML=`<div class="readline"></div><div class="wrap reader">
- <aside class="sidenav"><a href="#home">${icon('left',17)} 学习地图</a>${progress()}${toc(l.c)}</aside>
- <article class="bodytext"><div class="readhead"><a href="#chapter/${l.c}">${titles[l.c]}</a>${icon('next',14)} 第 ${l.i} 节 <button data-do="toc">${icon('list',16)} 目录</button><button data-do="pin" class="${data.pins[l.id]?'marked':''}">${icon('pin',16)} ${data.pins[l.id]?'已收藏':'收藏'}</button></div>
- <h1>${l.title}</h1><p class="lead">${inline(l.lead)}</p><button class="dspreview" data-jump="deep">${icon('path',18)} DeepSeek 实例　${dsById(l.id).title} ${icon('next',15)}</button>
- ${flowShort(l.id)}${l.sections.map(([h,body],i)=>`<section id="s${i}"><h2>${h}</h2>${markdown(body)}</section>${i===Math.min(1,l.sections.length-1)&&lab?`<section id="demo">${experiment(lab)}</section>`:''}`).join('')}
- <section class="tip">${icon('light',22)}<div><strong>记住这一点</strong>${markdown(l.tip)}</div></section>
- ${dsInset(l)}${relatedStories(l.id)}<section id="quiz" class="panel">${quiz(l)}</section>
- <section id="interview"><h2>面试追问</h2>${question(l)}</section>
- <section id="memo"><h2>我的笔记</h2>${notepad(l)}</section>
- <section id="lookup"><h2>本节术语</h2>${gloss(terms.filter(t=>t.l===l),false)}</section>
- <section id="refs"><h2>参考与延伸阅读</h2>${refs(l.refs)}</section>
- <div class="finish"><button class="btn ${data.done[l.id]?'':'primary'}" data-do="done">${icon('check')} ${data.done[l.id]?'已完成 · 撤销标记':'标记为已完成'}</button></div>
- <div class="pager"><a href="${prev?'#read/'+prev.id:'#home'}">${icon('left')} ${prev?'上一节':'学习地图'}</a><a href="${next?'#read/'+next.id:'#practice'}">${next?'下一节 · '+next.title:'开始面试练习'} ${icon('right')}</a></div></article>
- <aside class="local"><b>本节导航</b>${anchors.map((h,i)=>`<button data-jump="${lab&&i===2?'demo':'s'+(lab&&i>2?i-1:i)}">${h}</button>`).join('')}${[['deep','DeepSeek 实例'],['quiz','随堂测验'],['interview','面试追问'],['memo','我的笔记'],['lookup','本节术语'],['refs','参考资料']].map(([k,t])=>`<button data-jump="${k}">${t}</button>`).join('')}</aside>
- </div>`;
- if(lab)bindLab(lab);bindDS();
 }
 function notepad(l){return `<textarea data-note="${l.id}" aria-label="${l.title} 的笔记" placeholder="试着用自己的话解释这个知识点，记下还没想通的问题……">${esc(data.notes[l.id]||'')}</textarea><small class="note-status">${warn?'当前无法保存，请导出笔记':'自动保存在此浏览器，可在「我的笔记」导出'}</small>`}
 function intro(title,sub){return `<div class="wrap subpage">${crumb(title)}<h1>${title}</h1><p class="lead">${sub}</p>`}
@@ -123,21 +101,18 @@ function restore(){
  if(!byId(id))continue;
  if((k==='notes'&&typeof v==='string')||(k==='answers'&&Number.isInteger(v)&&byId(id).quiz[1][v])||(['pins','done'].includes(k)&&typeof v==='boolean')||(k==='ratings'&&[1,2].includes(v)))blank[k][id]=v;
  }}
- if(byId(obj.last))blank.last=obj.last;if(dsById(obj.dsLast))blank.dsLast=obj.dsLast;
+ if(byId(obj.last))blank.last=obj.last;if(!blank.last&&byId(obj.dsLast))blank.last=obj.dsLast;
  if(confirm('用这份备份替换当前浏览器的笔记、收藏、练习记录和进度？')){data=blank;save();render()}
  }catch{toast('无法读取这份备份，请选择本站导出的 JSON 文件')}};f.click()
 }
 function gloss(items,link=true){
- return items.map(t=>`<details class="term"><summary>${icon('next',16)} <strong>${esc(t.key)}</strong> ${esc(t.name)} <small>${t.ds?'DeepSeek · ':''}${t.l.id}</small></summary>${markdown(t.def)}${link?`<a class="link" href="#${t.ds?'deepseek':'read'}/${t.l.id}">${t.ds?dsById(t.l.id).title:t.l.title} ${icon('right',16)}</a>`:''}</details>`).join('')||empty('没有匹配的术语，试试缩写或中文名。')
+ return items.map(t=>`<details class="term"><summary>${icon('next',16)} <strong>${esc(t.key)}</strong> ${esc(t.name)} <small>${t.l.id}</small></summary>${markdown(t.def)}${link?`<a class="link" href="#read/${t.l.id}">${t.l.title} ${icon('right',16)}</a>`:''}</details>`).join('')||empty('没有匹配的术语，试试缩写或中文名。')
 }
 const matches=(q,s)=>q.trim().toLowerCase().split(/\s+/).every(k=>s.toLowerCase().includes(k));
 function glossary(c=0,q=''){
  main.innerHTML=intro('术语速查',`收录 ${terms.length} 条课内解释。点开词条查看含义和例子，或回到原课复习。`)+`<label class="field">${icon('search')}<input type="search" placeholder="搜索缩写、中文名或解释" aria-label="查术语" value="${esc(q)}"></label><div class="filters"><button data-c="0">全部</button>${chapters.map(c=>`<button data-c="${c}">${titles[c]}</button>`).join('')}<button id="expand">全部展开</button></div><div class="allterms"></div></div>`;
  const refresh=()=>{$$('[data-c]').forEach(b=>b.classList.toggle('chosen',+b.dataset.c===c));$('.allterms').innerHTML=gloss(terms.filter(t=>(!c||t.l.c===c)&&matches($('.field input').value,t.key+' '+t.name+' '+t.def)));$('#expand').textContent='全部展开'};
  refresh();if(q)$$('.term').forEach(d=>d.open=true);if(q)$('#expand').textContent='全部收起';$('.field input').oninput=refresh;$$('[data-c]').forEach(b=>b.onclick=()=>{c=+b.dataset.c;refresh()});$('#expand').onclick=()=>{let yes=$$('.term:not([open])').length>0;$$('.term').forEach(d=>d.open=yes);$('#expand').textContent=yes?'全部收起':'全部展开'}
-}
-function sources(){
- main.innerHTML=intro('参考资料','每节课末尾附有对应论文、技术报告或官方文档。案例与数字演算用于教学，实际结果取决于数据、模型和设备。')+`<h2>DeepSeek 报告精读</h2><p>每篇均标明对应资料和章节，部分链接指向同一份报告的不同页面。</p>${dsEntries.map(e=>`<details class="dsrefs"><summary>${icon('next',15)}${e.id} · ${e.title}</summary>${refs(e.refs.concat(dsExtra[e.id]?.refs||[]))}<a class="link" href="#deepseek/${e.id}">阅读本篇 ${icon('right',15)}</a></details>`).join('')}<h2>阅读地图</h2>${refs([['LLM Atlas · 主题索引与延伸阅读','https://zhoujx4.github.io/llm-atlas/'],...cases.flatMap(x=>x.refs||[[x.title,x.url]])])}${chapters.map(c=>`<h2>${pad(c)} · ${titles[c]}</h2>${inCh(c).map(l=>`<a class="link" href="#read/${l.id}">${l.title}</a>${refs(l.refs)}<br>`).join('')}`).join('')}</div>`
 }
 function modal(html,title){dialog.setAttribute('aria-label',title);dialog.innerHTML=`<div class="modal-title"><b>${title}</b><button class="square" data-do="close" aria-label="关闭">${icon('close',22)}</button></div>${html}`;dialog.showModal();dialog.scrollTop=0}
 function search(){
@@ -146,29 +121,27 @@ function search(){
  const row=(type,t,url)=>`<a href="#${url}"><small>${type}</small><span>${esc(t)}</span>${icon('next',16)}</a>`;
  field.oninput=()=>{const q=field.value.trim();
  const res= q?[
- ...(matches(q,'DeepSeek V4.1 Flash 1214 V4.1-Flash 主线 精读')?[row('系列','DeepSeek V4.1-Flash · 从训练到上线','deepseek')]:[]),
- ...lessons.filter(l=>matches(q,l.title+' '+titles[l.c])).map(l=>row('课程',l.title,'read/'+l.id)),
+ ...inLessonResults(q,row),
  ...flowIds.filter(k=>matches(q,flowGroups[k].join(" ")+" 动画 张量 演示 "+flows[k].tag+" "+flows[k].title+" "+flows[k].sub)).map(k=>row("动画",flowGroups[k][1]+" · "+flowGroups[k][2],"flow/"+k)),
  ...terms.filter(t=>matches(q,t.key+' '+t.name)).map(t=>row('术语',t.key+' · '+t.name,'terms/'+t.l.c+'/'+encodeURIComponent(t.key))),
- ...dsEntries.filter(e=>matches(q,e.title+' '+e.summary+' '+e.sections.flat().join(' ')+' '+(dsExtra[e.id]?.body||''))).map(e=>row('主线',e.id+' · '+e.title,'deepseek/'+e.id)),
  ...cases.flatMap((t,i)=>matches(q,JSON.stringify(t))?[row('专题',t.title,'case/'+i)]:[]),
  ...labs.filter(t=>matches(q,t.title+' '+t.desc)).map(t=>row('实验',t.title,'labs/'+t.id)),
  ...lessons.filter(l=>matches(q,l.interview.join(' '))).map(l=>row('面试',l.interview[0],'read/'+l.id+'/interview')),
- ...lessons.filter(l=>!matches(q,l.title+' '+titles[l.c])&&matches(q,JSON.stringify(l))).map(l=>row('正文',l.title,'read/'+l.id))]:
+ ]:
  [row('续读',nextLesson().title,'read/'+nextLesson().id),...['Transformer','LoRA','KV Cache','RAG','Agent'].map(t=>row('推荐',t,'terms/0/'+encodeURIComponent(t)))];
  $('#results').innerHTML=res.join('')||empty('没有匹配结果，请换个关键词。')};
  field.oninput();field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#results a')?.click()};
 }
 let current=null;
 function render(){
- stopFlow();
+ stopFlow();clearPlayers();
  if(dialog.open)dialog.close();dialog.innerHTML='';let [page,id,anchor]=location.hash.slice(1).split('/');current=null;
+ if(page==='deepseek'){page='read';id=byId(id)?id:'1-1';anchor='';history.replaceState(null,'','#read/'+id)}
  if(page==='read'&&byId(id))current=byId(id);
  head(page==='flow'?'labs':page==='case'?(storyIds.includes(+id)?'stories':'practice'):Object.keys(pages).includes(page)?page:'home');
  let title=current?.title||pages[page]||'';
  if(current)lesson(current);
  else if(page==='flow'){title=flowIds.includes(id)?flows[id].title:'分步动画';flowPage(id,anchor)}
- else if(page==='deepseek'){const e=dsById(id);title=e?.title||'DeepSeek V4.1-Flash';e?dsArticle(e):dsHub()}
  else if(page==='chapter'&&chapters.includes(+id)){chapter(+id);title=titles[+id]}
  else if(page==='stories')stories(/^[0-2]$/.test(id)?id:undefined);
  else if(page==='labs')labPage(id);
@@ -180,8 +153,7 @@ function render(){
  else {home();title=''}
  document.title=(title?title+' · ':'')+'大模型学习手记';
  main.focus({preventScroll:true});window.scrollTo(0,0);
- if(current&&anchor==='deep')$('.dsfold').open=true;
- if(current&&anchor&&/^(s\d+|lookup|quiz|interview|memo|demo|refs|deep)$/.test(anchor))document.getElementById(anchor)?.scrollIntoView();
+ if(current&&anchor)goLessonAnchor(current,anchor);
  updateReading();
 }
 function updateReading(){
@@ -195,13 +167,14 @@ document.addEventListener('click',e=>{
  if(a?.hash&&a.href===location.href){e.preventDefault();render();return}
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
- if(d.jump==='deep')$('.dsfold').open=true;
+ if(d.jump&&b.closest('.touchNav'))b.closest('.touchNav').open=false;
+ if(d.jump==='lookup')$('#lookup .extras').open=true;
  if(d.jump)document.getElementById(d.jump)?.scrollIntoView({behavior:'smooth'});
  if(d.answer!==undefined&&current){data.answers[current.id]=+d.answer;save();$('#quiz').innerHTML=quiz(current)}
  if(d.rate){data.ratings[d.rate]=+d.score;save();b.parentElement.querySelectorAll('button').forEach(t=>t.classList.toggle('chosen',t===b));toast(+d.score===2?'已标为掌握':'已加入待复习');if(dialog.open){const card=document.querySelector('#pool [data-rate="'+d.rate+'"]');if(card)card.parentElement.querySelectorAll('button').forEach(t=>t.classList.toggle('chosen',t.dataset.score===d.score))}if(['#practice/master','#practice/review'].includes(location.hash)&&!dialog.open){const y=scrollY;practice(location.hash.split('/')[1]);scrollTo(0,y)}}
  switch(d.do){
  case 'theme':document.documentElement.classList.toggle('dark');try{localStorage.setItem('llm-skin',dark()?'dark':'light')}catch{}b.innerHTML=icon(dark()?'sun':'moon',21);b.setAttribute('aria-label','切换'+(dark()?'浅':'深')+'色模式');break;
- case 'toc':modal('<a class="dsjump" href="#deepseek">DeepSeek V4.1-Flash 主线 →</a><a class="dsjump" href="#flow">张量与数据流 · 9 组分步动画 →</a>'+toc(current?.c||nextLesson().c),'全部目录');break;
+ case 'toc':modal(toc(current?.c||nextLesson().c),'全部目录');break;
  case 'search':search();break;
  case 'close':dialog.close();break;
  case 'pin':{let pin=data.pins[current.id]=!data.pins[current.id];save();b.innerHTML=icon('pin',16)+(pin?'已收藏':'收藏');b.classList.toggle('marked',pin);toast(pin?'已收藏到「我的笔记」':'已取消收藏');break}

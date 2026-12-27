@@ -1,9 +1,5 @@
 'use strict';
-const dsEntries=[...dsField,...dsArch,...dsTrain,...dsServe,...dsInteractions].sort((a,b)=>a.id.localeCompare(b.id));
-const dsById=id=>dsEntries.find(e=>e.id===id);
-const dsStages=['','从文字、图片到一次预测','从随机初始化到基础权重','从基座到能完成任务的助手','从权重文件到并发服务','从一张成绩表到上线判断','从一次工具调用到交付'];
-const dsGoals=['','说清一个词元走过哪些模块，为什么读和写的成本不同。','画出训练时间线，指出数据、数值和跨卡通信各自的瓶颈。','区分监督、奖励和教师分布，选对能纠正错误的训练信号。','盘点冷启动、显存、缓存与排队，给慢请求找到原因。','控制版本、预算和执行环境，解释一次分数变化。','用回执和环境状态验收，再把失败带回下一轮评测。'];
-const dsExtra=window.dsOther||{};
+const dsHF='https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash',dsv4=['','https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash'],dsv32=['','https://arxiv.org/abs/2512.02556'];
 const dsVersions=[
  ['V2','先缩小每个位置','多个头的键和值共用压缩表示。先学清「每条记录多宽」。','1-4','https://arxiv.org/abs/2405.04434'],
  ['V3','提高训练效率','稀疏专家、低精度、计算通信重叠与多词元辅助目标协同工作。','2-2','https://arxiv.org/abs/2412.19437'],
@@ -14,28 +10,8 @@ const dsVersions=[
  ['1017','独立的更新版本','配合 12 月的同表对照看进步，注意不同版本的基准测试。','5-1',dsHF+'-1017'],
  ['1214','减少工具往返','同样要写不少文字，让互不依赖的工具一起运行，缩短任务等待。','6-2',dsHF+'-1214']
 ];
-const dsMark=()=>`<svg aria-hidden="true" width="38" height="38" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m4 26 18 10 18-10v5L22 41 4 31Z" fill="#8ab4ff"/><path d="m4 18 18 10 18-10v5L22 33 4 23Z" fill="#c6dcff"/><path d="m4 13 18-10 18 10-18 10z" fill="var(--paper)"/><circle cx="22" cy="13" r="3.4" fill="#ffb031"/></svg>`;
-function dsStrip(){
- return `<a class="dsstrip" href="#deepseek">${dsMark()}<span><small>贯穿案例</small><strong>DeepSeek V4.1-Flash</strong></span><span class="stripdesc">从零开始训练，一路追踪到推理部署与 Agent</span><b>读主线 ${icon('right',17)}</b></a>`
-}
 function dsTimeline(){
- return `<details class="lineage"><summary>${icon('next',16)} 各代模型解决了什么问题？<small>V2 → 1214</small></summary><p>这里按技术演进排列。每行是一项阅读重点，各代训练配方不能直接相加。</p>${dsVersions.map(([v,t,exp,id,url])=>`<div><b>${v}</b><div><a href="#deepseek/${id}">${t} ${icon('right',15)}</a><p>${exp}</p></div><a target="_blank" rel="noopener" href="${url}">原文 ${icon('ext',13)}</a></div>`).join('')}</details>`
-}
-function dsHub(){
- const last=dsById(data.dsLast);
- main.innerHTML=`<div class="wrap dshub">${crumb('DeepSeek 主线')}<header class="dstitle"><div class="eyebrow">${dsMark()} 技术报告精读　/　30 节</div>
- <h1>DeepSeek V4.1-Flash</h1><p>一个能读长文、看截图、调用工具的模型，是怎样训练和部署的？<br>从一次具体请求开始，追踪每个阶段的输入、技术选择和代价。</p>
- <div class="actions"><a class="btn primary" href="#deepseek/${last?.id||'1-1'}">${last?'继续读 '+last.id:'从第一节读起'} ${icon('right')}</a><a href="#read/1-1" class="btn">${icon('book')} 先学基础课</a></div></header>
- <div class="dswhy"><b>版本说明 · 2026 年 12 月 27 日核对</b><p>架构和训练以 9 月的<a target="_blank" rel="noopener" href="${dsHF}">首发报告</a>为依据。后续变化对照 <a target="_blank" rel="noopener" href="${dsHF+'-1017'}">1017</a> 和 <a target="_blank" rel="noopener" href="${dsHF+'-1214'}">1214</a> 两份模型卡及<a target="_blank" rel="noopener" href="${changeLog[1]}">官方更新日志</a>。未披露的机器规模与完整数据配方不做反推。</p></div>
- ${flowTeaser()}${dsTimeline()}
- <div class="dstabs">${chapters.map(c=>`<button data-jump="stage${c}">${pad(c)} ${titles[c]}</button>`).join('')}</div>
- ${chapters.map(c=>`<section class="stage c${c}" id="stage${c}"><div>${label(c)}<h2>${dsStages[c]}</h2><p>${dsGoals[c]}</p></div><div>${inCh(c).map(l=>`<a href="#deepseek/${l.id}"><span>${l.c}.${l.i}</span><b>${dsById(l.id).title}</b>${icon('next',16)}</a>`).join('')}</div></section>`).join('')}
- <details class="lineage"><summary>本版复查 · 四个容易读错的地方</summary><p>用四道题检查是否把报告读成了可以迁移的知识。括号里的链接可以回到原课查证。</p>
- <p>① V3 用过 2,048 张 H800，能照此报价 V4.1 吗？<a class="link" href="#deepseek/2-4">对照训练条件</a></p>
- <p>② 两张同尺寸截图交换顺序，编号相同就代表输入相同吗？<a class="link" href="#deepseek/4-1">检查图像输入</a></p>
- <p>③ 890 MB 能放下一整套模型吗？缓存命中还要重算什么？<a class="link" href="#deepseek/4-3">拆开显存账单</a></p>
- <p>④ 论文里的强度 25 和接口里的 low 相同吗？<a class="link" href="#deepseek/5-2">核对调用版本</a></p></details>
- <div class="dswhy"><b>读完整条线后</b><p>用一张纸画出从图文样本、基础模型、后训练到模型服务和工具回执的全过程。每条箭头旁写明一个可能的失败原因、一个指标和一种验证办法。</p><a class="link" href="#practice">分岗位练习 ${icon('right')}</a></div></div>`;
+ return `<details class="lineage"><summary>${icon('next',16)} 各代模型解决了什么问题？<small>V2 → 1214</small></summary><p>这里按技术演进排列。每行是一项阅读重点，各代训练配方不能直接相加。</p>${dsVersions.map(([v,t,exp,id,url])=>`<div><b>${v}</b><div><a href="#read/${id}">${t} ${icon('right',15)}</a><p>${exp}</p></div><a target="_blank" rel="noopener" href="${url}">原文 ${icon('ext',13)}</a></div>`).join('')}</details>`
 }
 function dsVisual(id){
  if(id==='1-1')return `<figure class="dsfig"><figcaption>一次提问会经过哪些地方？</figcaption><div class="dsflow">${['图文资料','编码成数字','模型预测','程序查库存','带回结果','生成答复'].map((t,i)=>`${i?icon('right',15):''}<span>${t}</span>`).join('')}</div><p>训练改变模型里的数字。查询库存发生在用户提问之后，由外部程序执行。</p></figure>`;
@@ -66,7 +42,7 @@ function drawDS(f){
 }
 function bindDS(){
  $$('[data-interact]').forEach(f=>{drawDS(f);f.oninput=()=>drawDS(f)});
- const root=$('.dsarticle article,.dsinset');
+ const root=$('.bodytext');
  if(root)dsInlineTerms(root);
 }
 function dsInlineTerms(root){
@@ -81,7 +57,7 @@ function dsInlineTerms(root){
  }
  const keys=[...dict.keys()].sort((a,b)=>b.length-a.length);
  const tokens=new RegExp(keys.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gi');
- for(const p of $$('section>p,.dsother>p',root)){
+ for(const p of $$('.studytext>p,.fieldexample>p',root)){
    const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let node;
    scan:while(node=walker.nextNode()){
      if(node.parentElement.closest('code,button,a'))continue;
@@ -97,30 +73,4 @@ function dsInlineTerms(root){
      }
    }
  }
-}
-function dsIndex(id){return dsEntries.findIndex(e=>e.id===id)}
-const dsType=id=>({'3-2':'下游适配推演','3-3':'方法对照','5-1':'版本对照','5-2':'报告数据解读','5-3':'1214 开源实现','5-4':'跨模型对照','5-5':'边界测试设计','6-2':'1214 服务更新','6-5':'综合验收'}[id]||'首发报告精读');
-function dsHeading(e,level){
- return `<div class="dslabel"><a href="#deepseek">DeepSeek 主线</a><span>${pad(dsIndex(e.id)+1)} / 30</span><small>${dsType(e.id)}</small></div><h${level}>${e.title}</h${level}><p class="dssummary">${inline(e.summary)}</p>`
-}
-function dsBody(e,standalone){
- const more=dsExtra[e.id],level=standalone?2:3,insert={'4-3':2,'4-5':2,'1-4':2,'5-2':1,'6-2':1,'2-3':1}[e.id]??0;
- const html=e.sections.map(([t,s],i)=>`<section><h${level}>${t}</h${level}>${markdown(s)}${i===insert?dsVisual(e.id):''}</section>`).join('');
- return html+(more?`<div class="dsother"><div class="eyebrow">同题异解</div><h${level}>${more.title}</h${level}>${markdown(more.body)}${refs(more.refs)}</div>`:'')+
- `<details class="dscheck"><summary>${icon('next',16)}<span><small>合上报告，试着回答</small>${inline(e.check[0])}</span></summary>${markdown(e.check[1])}</details><p class="dstake">${inline(e.take)}</p>
- <details class="dsrefs" ${standalone?'open':''}><summary>${icon('next',16)}查看依据 · ${e.refs.length} 处引用</summary>${refs(e.refs)}</details>`;
-}
-function dsInset(l){
- const e=dsById(l.id);
- return `<section id="deep" class="dsinset">${dsHeading(e,2)}${flowShort(e.id)}<details class="dsfold"><summary>${icon('next',17)} <span>在本节展开精读</span></summary>${dsBody(e,false)}</details><a class="link dsalone" href="#deepseek/${e.id}">沿主线单独阅读 ${icon('right',16)}</a></section>`
-}
-function dsArticle(e){
- data.dsLast=e.id;save();
- const index=dsIndex(e.id),l=byId(e.id),pr=dsEntries[index-1],nx=dsEntries[index+1];
- main.innerHTML=`<div class="wrap dsarticle prose">${crumb('<a href="#deepseek">DeepSeek 主线</a>　/　'+titles[l.c])}
- <article>${dsHeading(e,1)}<a class="dsbasic" href="#read/${l.id}">${icon('book',17)} 先补基础　${l.id} · ${l.title} ${icon('right',16)}</a>
- ${flowShort(e.id)}${dsBody(e,true)}<details class="dsrefs"><summary>${icon('next',16)} 本篇术语</summary>${gloss(terms.filter(t=>t.l===l),false)}</details>
- <details class="dsrefs"><summary>${icon('next',16)} 我的笔记 · 与基础课共享</summary>${notepad(l)}</details>
- <div class="pager"><a href="${pr?'#deepseek/'+pr.id:'#deepseek'}">${icon('left')} ${pr?'上一篇':'主线目录'}</a><a href="${nx?'#deepseek/'+nx.id:'#practice'}">${nx?'下一篇 · '+nx.title:'面试练习'} ${icon('right')}</a></div></article></div>`;
- bindDS();
 }

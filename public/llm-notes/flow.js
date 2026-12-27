@@ -7,7 +7,7 @@ const flowGroups={
  zero:['2-4','ZeRO','多张卡怎样分摊训练状态'],lora:['3-2','LoRA','低秩支路如何改变输出'],
  replay:['4-3','CED','长输入只在末尾重放'],rag:['5-4','RAG','先过滤还是先取前几名'],tools:['6-2','工具调用','谁决定最后的等待时间']
 };
-const flowFor=lessonId=>flowIds.filter(k=>flowGroups[k][0]===lessonId);
+
 const fsvg=(d,size=18)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const playMark=(playing=false,size=16)=>fsvg(playing?'<path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor" stroke="none"/>':'<path d="M6 4v16l13-8z" fill="currentColor" stroke="none"/>',size);
 const flowNum=n=>n===0?'0':Math.abs(n)<.0001?Number(n.toPrecision(4)).toExponential():n.toLocaleString('zh-CN',{maximumFractionDigits:Math.abs(n)<1?6:3});
@@ -18,10 +18,6 @@ function flowLogo(id){
  if(i%3===1)body=Array.from({length:20},(_,j)=>`<rect x="${3+j%5*8.5}" y="${3+Math.floor(j/5)*8.5}" width="7" height="7" rx="1.8" fill="${j===7||j===17?b:a}" opacity="${[0,6,7,11,17,19].includes(j)?1:.19}"/>`).join('');
  if(i%3===2)body=[0,1,2].map(j=>`<path d="m5 ${23-j*7} 18 -9 18 9 -18 10Z" fill="${j===1?b:a}" stroke="var(--paper)" stroke-width="1.5"/>`).join('');
  return `<svg width="45" height="38" viewBox="0 0 47 38" aria-hidden="true">${body}</svg>`
-}
-function flowShort(id){
- const list=flowFor(id);
- return list.length?`<div class="fquick">${list.map(k=>`<a href="#flow/${k}">${playMark()}${flowGroups[k][1]} 分步演示</a>`).join('')}<a href="#flow">全部动图 ${icon('right',14)}</a></div>`:'';
 }
 function flowTeaser(){
  return `<a class="flaunch" href="#flow">${flowLogo('mla')}<span><strong>看懂张量怎么流动</strong><small>MLA · CSA2 · Engram · 训练与部署</small></span><b>9 个动画 ${icon('right',16)}</b></a>`
@@ -99,7 +95,7 @@ function flowPage(id,pos){
  ${flowResearch(id)}
  <details class="dscheck fcheck"></details>
  <details class="dsrefs" open><summary>${icon('next',16)} 源码与依据</summary>${refs(def.refs)}</details>
- <div class="fback"><a href="#read/${from}">${icon('book',16)} 回到基础课 · ${from}</a><a href="#deepseek/${from}">对应精读</a><a href="#flow">全部动画</a><a href="#flow/${next}">下一组 · ${flowGroups[next][1]} ${icon('right',15)}</a></div>
+ <div class="fback"><a href="#read/${from}/motion-${id}">${icon('book',16)} 回到第 ${from} 节</a><a href="#flow">全部动画</a><a href="#flow/${next}">下一组 · ${flowGroups[next][1]} ${icon('right',15)}</a></div>
  </div>`;
  const root=$('.fpage'),q=s=>$(s,root),play=q('[data-play]'),prev=q('[data-prev]'),advance=q('[data-next]');
  q('.fmirror').innerHTML='<div class="fparams">'+q('.fparams').innerHTML.replaceAll('data-control=', 'data-mirror=')+'</div>';
@@ -107,6 +103,7 @@ function flowPage(id,pos){
  stopFlow=()=>{stop();stopFlow=()=>{}};
  root.addEventListener('focusin',e=>{if(e.target.closest('.fscene,.fmetrics'))stop()});
  function updateURL(){
+ flowPosition.set(id,{step:at,v:{...v}});
  const values=new URLSearchParams();
  for(const c of def.controls)if(v[c.key]!==c.value)values.set(c.key,v[c.key]);
  const str=values.toString();history.replaceState(null,'','#flow/'+id+'/'+(at+1)+(str?'?'+str:''));

@@ -1,0 +1,96 @@
+.overline{letter-spacing:.135em}
+.reader .bodytext{min-width:0}
+.reader .bodytext h1{font-size:clamp(26px,2.4vw,35px);line-height:1.47;text-wrap:balance}
+.bodytext .coursepart h2{display:flex;align-items:baseline;gap:12px;font-size:clamp(21px,1.85vw,26px);margin:38px 0 18px;line-height:1.5}
+.bodytext .coursepart h2 span{color:var(--blue);font:650 17px/1.6 Consolas,monospace;letter-spacing:.02em;flex:none}
+.bodytext .coursepart+.coursepart,.wrapup{border-top:1px solid var(--line);margin-top:36px}
+.bodytext .studytext h3,.fieldexample h3{font-size:19px;line-height:1.65;margin:27px 0 10px;font-weight:660}
+.bodytext .coursepart h2+.studytext h3,.fieldexample h3{margin-top:8px}
+.bodytext .studytext h3+p,.bodytext .fieldexample h3+p{margin-top:10px}
+.bodytext .fieldexample{margin:24px 0;padding:16px 22px;border-left:3px solid var(--blue);background:color-mix(in srgb,var(--light) 57%,var(--paper));border-radius:0 12px 12px 0}
+.fieldexample>div:first-child,.animtitle,.animtitle>span,.expandanim,.incontrols{display:flex;align-items:center;gap:7px}
+.fieldexample>div:first-child,.animtitle>span{color:var(--blue);font-size:14px;font-weight:600}
+.fieldexample summary,.optBlock summary,.bodytext .extras>summary,.inlineFlow summary,.expandanim,.touchNav summary{font-size:14px;line-height:1.75;color:var(--blue);font-weight:560}
+.fieldexample h4{margin:22px 0 8px}
+.fieldexample p,.bodytext .inlineFlow p{font-size:16px;line-height:1.9}
+.fieldexample .ref,.extras .ref{display:flex}
+.optBlock,.extras{border:1px solid var(--line);border-radius:11px;background:var(--paper);padding:14px 17px;margin:15px 0}
+.bodytext .extras>summary,.optBlock>summary{font-size:16px;color:var(--ink)}
+.extras[open]>summary{margin-bottom:10px}
+#quiz{margin:20px 0;padding:20px 24px}
+#quiz h3{font-size:19px;line-height:1.75}
+#memo{margin-bottom:22px}
+.local button,.touchNav button{display:flex;gap:7px;line-height:1.65;align-items:baseline}
+.local button{width:100%;padding:7px 0 7px 10px;font-size:14px}
+.local button span:not(.linkname),.touchNav button span:not(.linkname){font:600 12px Consolas,monospace;color:var(--blue);flex:none}
+.local .linkname,.lesson-link span,.coursepart h2,.coursepart h3{text-wrap:balance}
+.local .subjump,.touchNav .subjump{padding-left:29px;font-size:13px}
+.subjump svg{vertical-align:-2px}
+.bodytext :is(.fieldexample,.incalc,.insidecode,.optBlock,.extras,.touchNav)>summary{display:flex;align-items:center;gap:5px}
+.bodytext :is(.fieldexample,.incalc,.insidecode,.optBlock,.extras,.touchNav)>summary::-webkit-details-marker{display:none}
+.bodytext :is(.fieldexample details,.incalc,.insidecode,.optBlock,.extras)[open]>summary>svg{transform:rotate(90deg)}
+.inlineFlow .calcparams{margin:14px 0}
+.inlineFlow .fscenehead h2{display:block;font-size:18px;margin:0}
+.inlineFlow .quickquiz{margin:12px 0 0}
+.local button.here{font-weight:620;background:linear-gradient(90deg,var(--light),transparent)}
+.touchNav{display:none}
+.reader [id]{scroll-margin-top:0}
+.inlineFlow{margin:25px 0;width:100%;min-width:0;padding:18px 20px;background:var(--soft);border:1px solid var(--line);border-radius:15px}
+.animtitle{justify-content:space-between;flex-wrap:wrap}
+.expandanim{color:var(--muted);gap:3px;font-weight:480}
+.expandanim:hover{color:var(--blue)}
+.bodytext .inlineFlow>h3{margin:8px 0 13px;font-size:20px;line-height:1.6}
+.inlineFlow .fparams{gap:8px 11px}
+.inlineFlow .fparams label{min-width:min(145px,100%)}
+.inlineFlow .fparams select,.incontrols select{font:inherit;height:36px;background:var(--paper);color:var(--ink)}
+.incontrols{gap:12px;padding:13px 16px;justify-content:space-between}
+.incontrols select{border:1px solid var(--line);padding:0 7px;border-radius:7px;font-size:14px;min-width:0;max-width:100%;cursor:pointer}
+.explainstep h4{font-size:17px;line-height:1.55;padding:13px 16px;margin:0}
+.explainstep .fgraph{padding:15px;border-right:0;border-block:1px solid var(--line)}
+.explainstep .fwhy{padding:14px 16px;color:var(--copy)}
+.insidecode{padding:0 16px 14px}
+.incalc{margin:13px 0 0}
+.inlineFlow .fcode code{color:inherit;background:transparent;padding:0;font-size:inherit}
+.inlineFlow .fcost p{margin:0}
+.inlineFlow .fmetrics{grid-template-columns:1fr;gap:12px}
+.inlineFlow .fscene:not(:empty){padding:16px;margin:14px 0}
+.inlineFlow .faddress{grid-template-columns:repeat(4,minmax(0,1fr))}
+.inlineFlow .fheads.many{grid-template-columns:repeat(16,minmax(0,1fr))}
+.inlineFlow .faexpr>div{grid-template-columns:1fr}
+.inlineFlow .fparams button{height:36px}
+.inlineFlow :is(.fintrotext,.fmeter,.fscene,.incalc,.fcode) p{font-size:15px;margin:9px 0 0}
+.inlineFlow .fintrotext .link{margin-top:12px}
+.inlineFlow .fmeter,.inlineFlow .fscene{min-width:0}
+.inlineFlow .inpaper:empty{display:none}
+.bodytext .lineage p,.bodytext .dsfig p{font-size:15px}
+@media(max-width:1180px){
+ .touchNav{display:block}
+ .touchNav summary{display:flex;align-items:center;gap:6px}
+ .touchNav[open] summary{margin-bottom:10px}
+ .touchNav button{font-size:15px;text-align:left;padding:7px 8px 7px 21px;color:var(--copy)}
+ .touchNav button:hover{color:var(--blue)}
+ .bodytext .coursepart h2{margin-top:28px}
+ .bodytext .lead{margin-bottom:17px;padding-bottom:16px}
+}
+@media(max-width:660px){
+ .overline{font-size:10px;letter-spacing:.1em}
+ .bodytext .coursepart h2{gap:9px}
+ .bodytext .coursepart h2 span{font-size:15px}
+ .bodytext .studytext h3,.fieldexample h3{font-size:18px}
+ .bodytext .fieldexample,#quiz{padding:15px}
+ .inlineFlow{padding:14px 11px}
+ .inlineFlow .fparams label{min-width:min(124px,100%)}
+ .inlineFlow .animtitle>span,.expandanim{font-size:13px}
+ .bodytext .inlineFlow>h3{font-size:18px}
+ .incontrols{padding:11px;flex-direction:column-reverse;align-items:stretch;gap:9px}
+ .incontrols .foperate{justify-content:space-between}
+ .incontrols .foperate button{flex:1;justify-content:center}
+ .explainstep h4,.explainstep .fgraph,.explainstep .fwhy{padding:11px}
+ .insidecode{padding:0 11px 11px}
+ .inlineFlow .faddress{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .inlineFlow .fheads.many{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .inlineFlow .fscene:not(:empty),.inlineFlow .fmeter{padding:11px}
+ .bodytext .lineage{padding:14px 13px}
+ .bodytext .coursepart+.coursepart,.wrapup{margin-top:25px}
+}
+@font-face{font-family:NoteSC;font-style:normal;font-weight:100 900;font-display:swap;src:url('sc5.woff2') format('woff2');unicode-range:U+52FE,U+5E3D,U+5EAD,U+6084,U+6254,U+7262,U+7533,U+8BAF,U+8FA9,U+997C}
