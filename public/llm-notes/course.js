@@ -1,13 +1,13 @@
 'use strict';
 // Each numbered lesson owns a single ordered set of paragraphs, examples and activities.
 const lessonBlocks=l=>l.groups.flatMap(g=>g.blocks);
-const lessonSources=l=>Array.from(new Map([...l.refs,...lessonBlocks(l).flatMap(b=>b.flow?flows[b.flow].refs:[])].map(r=>[r[1],r])).values());
+const lessonSources=l=>Array.from(new Map([...l.refs,...(l.accounts||[]).map(([name,url])=>["候选人面经 · "+name,url]),...lessonBlocks(l).flatMap(b=>b.flow?flows[b.flow].refs:[])].map(r=>[r[1],r])).values());
 function jumpLink(id,g){return '#read/'+id+(g?'/'+g:'')}
 function courseCopy(l){
  const pieces=[];
  l.groups.forEach((g,i)=>{
    const text=g.blocks.map(b=>[b.title,b.text,b.flow&&flows[b.flow].title,b.flow&&flows[b.flow].tag].filter(Boolean).join(' ')).join(' ');
-   pieces.push({id:'g'+i,heading:g.heading,text:g.heading+' '+text});
+   pieces.push({id:'g'+i,heading:g.heading,text:g.heading+' '+text+' '+(l.accounts||[]).filter(r=>r[2]===i).map(r=>r[0]+' '+r[3]).join(' ')});
  });
  return pieces
 }
@@ -25,7 +25,7 @@ function inLessonResults(q,row){
 }
 function sources(){
  main.innerHTML=intro('参考资料','按课程顺序查找原始论文、厂商报告、模型配置和开源代码。正文标注了示例假设，计算量估算与设备实测分开阅读。')+
- `<details class="lineage"><summary>${icon('next',15)}模型版本与资料范围</summary><p>资料核对至 2026 年 12 月 27 日。DeepSeek-V4.1-Flash 的架构与训练采用首发报告，后续变化参照 1017、1214 版模型卡和官方更新记录。未披露的训练集群配置与完整数据配方保持未知。</p></details>${dsTimeline()}${chapters.map(c=>`<h2>${pad(c)} · ${titles[c]}</h2>${inCh(c).map(l=>`<details class="dsrefs"><summary>${icon('next',15)}${l.id} · ${esc(l.title)}</summary>${refs(lessonSources(l))}<a class="link" href="#read/${l.id}">回到课程 ${icon('right',15)}</a></details>`).join('')}`).join('')}<h2>案例与延伸阅读</h2>${refs([['LLM Atlas · 阅读索引','https://zhoujx4.github.io/llm-atlas/'],...cases.flatMap(x=>x.refs||[[x.title,x.url]])])}</div>`;
+ `<details class="lineage"><summary>${icon('next',15)}模型版本与资料范围</summary><p>资料核对至 2026 年 12 月 27 日。DeepSeek-V4.1-Flash 的架构与训练采用首发报告，后续变化参照 1017、1214 版模型卡和官方更新记录。未披露的训练集群配置与完整数据配方保持未知。</p></details>${dsTimeline()}${chapters.map(c=>`<h2>${pad(c)} · ${titles[c]}</h2>${inCh(c).map(l=>`<details class="dsrefs"><summary>${icon('next',15)}${l.id} · ${esc(l.title)}</summary><p class="hint">面经链接指向求职者的公开回忆，文中转述提问方向。解答和教学算例另行编写，具体岗位与轮次会有差异。</p>${refs(lessonSources(l))}<a class="link" href="#read/${l.id}">回到课程 ${icon('right',15)}</a></details>`).join('')}`).join('')}<h2>案例与延伸阅读</h2>${refs([['LLM Atlas · 阅读索引','https://zhoujx4.github.io/llm-atlas/'],...cases.flatMap(x=>x.refs||[[x.title,x.url]])])}</div>`;
 }
 function renderBlock(l,b){
  if(b.lab)return `<div id="demo">${experiment(labs.find(a=>a.id===l.id))}</div>`;
@@ -111,6 +111,10 @@ function probe(l,idx,inLesson){
  const extra=inLesson?'':'<a class="link" href="'+jumpLink(l.id,'g'+group)+'">回看推导 · '+l.id+'　'+esc(l.groups[group].heading)+' '+icon('right',14)+'</a>';
  return '<details class="probe"'+(inLesson?' id="probe'+idx+'"':'')+'><summary><span class="probeTag">'+(inLesson?'面试追问':'追问 '+(idx+2))+'</span><span>'+inline(q)+'</span>'+icon('next',16)+'</summary><div class="explanation">'+markdown(a)+extra+'</div></details>';
 }
+function sourceLines(l,i){
+ return (l.accounts||[]).filter(r=>r[2]===i).map(([name,url,group,topic])=>
+   '<p class="sourceLine"><a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">面经 · '+esc(name)+' '+icon('ext',13)+'</a>'+esc(topic)+'</p>').join('');
+}
 function probesHere(l,group){
  return l.followups.map((a,i)=>a[2]===group?probe(l,i,true):'').join('');
 }
@@ -130,7 +134,7 @@ function lesson(l){
  <div class="readhead"><a href="#chapter/${l.c}">${titles[l.c]}</a>${icon('next',14)} 第 ${l.i} 节 <button data-do="toc">${icon('list',16)} 目录</button><button data-do="pin" class="${data.pins[l.id]?'marked':''}">${icon('pin',16)} ${data.pins[l.id]?'已收藏':'收藏'}</button></div>
  <h1>${esc(l.title)}</h1><p class="lead">${inline(l.lead)}</p>
  <details class="touchNav"><summary>${icon('list',16)} 本节导航 ${icon('next',15)}</summary>${links}</details>
- ${l.groups.map((g,i)=>`<section class="coursepart" id="g${i}"><h2><span>${pad(i+1)}</span>${esc(g.heading)}</h2>${g.blocks.map(b=>renderBlock(l,b)).join('')}${probesHere(l,i)}</section>`).join('')}
+ ${l.groups.map((g,i)=>`<section class="coursepart" id="g${i}"><h2><span>${pad(i+1)}</span>${esc(g.heading)}</h2>${g.blocks.map(b=>renderBlock(l,b)).join('')}${sourceLines(l,i)}${probesHere(l,i)}</section>`).join('')}
  <section class="wrapup" id="practiceHere"><h2>本节复习</h2>${markdown(l.take)}
  <div class="tip">${icon('light',21)}<div><strong>记住这一点</strong>${markdown(l.tip)}</div></div>
  <div id="quiz" class="panel">${quiz(l)}</div>
@@ -138,7 +142,7 @@ function lesson(l){
  <section id="interview"><h2>面试追问</h2>${question(l)}</section>
  <section id="memo"><h2>我的笔记</h2>${notepad(l)}</section>
  <section id="lookup"><details class="extras"><summary>${icon('next',16)} 本节术语</summary>${gloss(terms.filter(t=>t.l===l),false)}</details></section>
- <section id="refs"><details class="extras"><summary>${icon('next',16)} 参考资料与代码</summary>${refs(lessonSources(l))}</details></section>
+ <section id="refs"><details class="extras"><summary>${icon('next',16)} 参考资料与代码</summary><p class="hint">面经链接指向求职者的公开回忆，文中转述提问方向。解答和教学算例另行编写，具体岗位与轮次会有差异。</p>${refs(lessonSources(l))}</details></section>
  <div class="finish"><button class="btn ${data.done[l.id]?'':'primary'}" data-do="done">${icon('check')} ${data.done[l.id]?'已完成 · 撤销标记':'标记为已完成'}</button></div>
  <div class="pager"><a href="${prev?'#read/'+prev.id:'#home'}">${icon('left')} ${prev?'上一节':'学习地图'}</a><a href="${next?'#read/'+next.id:'#practice'}">${next?'下一节 · '+esc(next.title):'开始面试练习'} ${icon('right')}</a></div></article>
  <aside class="local"><b>本节导航</b>${links}</aside></div>`;

@@ -7,15 +7,50 @@ const bar=(label,x,v=pct(x),color='var(--blue)')=>`<div class="bar"><span>${labe
 const flow=(...items)=>'<div class="flow">'+items.map(x=>'<b>'+x+'</b>').join(' → ')+'</div>';
 const labs=[
 {id:'1-1',title:'预测下一个词元',desc:'每次选一个词，看前文怎样改变下一步的概率。',tip:'每条路径都是事先给定的教学分布。真实模型会根据全部可见前文算出分数，再转成概率。选择低概率词也可能得到合理的句子。',interactive:'next'},
-{id:'1-2',title:'把常见的字合起来',desc:'观察 BPE 如何反复合并最常见的相邻符号。',tip:'每轮只合并同一对符号，计数相同时按首次出现顺序。这里用字作初始符号，真实分词器也可能从字节开始，切分新文本时要沿用训练好的规则。',controls:[['合并轮数',1,0,4,1]],draw(round){
- let corpus=['图书馆','图书馆','图书馆','图书室','图书室','书馆'].map(x=>[...x]),rules=[];
+{id:'1-2',title:'学合并规则，再给新句子编码',desc:'先保留两轮规则，试试重复三次的「书馆」。再改成四轮，比较同一句话的编号。',tip:'每条短语单独计数。训练轮数决定加载哪一版分词器，换例句只会使用这版规则。这里按字起步，编号沿用课内的自编词表。',controls:[['训练轮数',2,0,4,1]],draw(round,selected=0){
+ const phrases=['图书馆','图书馆','图书馆','图书室','图书室','书馆'];
+ const samples=['书馆书馆书馆','图书馆开吗？','图书室','图书馆书馆'];
+ const ids={图:0,书:1,馆:2,开:5,吗:6,'？':7,室:8};
+ const merge=(row,pair)=>{
+   const out=[];
+   for(let k=0;k<row.length;k++){
+     if(row[k]+'＋'+row[k+1]===pair)out.push(row[k]+row[++k]);
+     else out.push(row[k]);
+   }
+   return out;
+ };
+ let corpus=phrases.map(x=>[...x]),rules=[];
  for(let i=0;i<round;i++){
- let counts={};for(const line of corpus)line.slice(1).forEach((w,k)=>{let key=line[k]+'+'+w;counts[key]=(counts[key]||0)+1});
- let [pair,freq]=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];rules.push(pair+'（'+freq+' 次）');
- corpus=corpus.map(line=>{let r=[];for(let k=0;k<line.length;k++)r.push(line[k]+'+'+line[k+1]===pair?line[k]+line[++k]:line[k]);return r})
+   const counts=new Map();
+   for(const line of corpus)for(let k=1;k<line.length;k++){
+     const p=line[k-1]+'＋'+line[k];
+     counts.set(p,(counts.get(p)||0)+1);
+   }
+   const [pair,freq]=[...counts].sort((a,b)=>b[1]-a[1])[0];
+   const token=pair.replace('＋','');
+   ids[token]=[3,4,9,10][i];rules.push({pair,token,freq});
+   corpus=corpus.map(line=>merge(line,pair));
  }
- return corpus.map(row=>'<div class="flow">'+row.map(w=>'<b>'+w+'</b>').join('')+'</div>').join('')+`<p>总符号数 ${corpus.flat().length}　合并顺序 ${rules.join(" → ")||'尚未开始'}</p>`;
+ // Replay the snapshot on a fresh input. No frequency information is used here.
+ let row=[...samples[selected]];
+ const tokens=xs=>xs.map(x=>'<span>'+x+'</span>').join('');
+ const trace=['<div><small>起始</small>'+tokens(row)+'</div>'];
+ rules.forEach(({pair},i)=>{
+   const result=merge(row,pair);
+   if(result.length<row.length)trace.push('<div><small>规则 '+(i+1)+'</small>'+tokens(result)+'</div>');
+   row=result;
+ });
+ const steps=rules.map(({pair,token,freq},i)=>'↳ '+(i+1)+'　'+pair+' → <b>'+token+'</b>　'+freq+' 次').join('<br>');
+ return `<div class="bpe">
+  <div class="bpeLearn"><strong>① 从六条短语学规则</strong><div class="bpeTrain">图书馆 × 3　图书室 × 2　书馆 × 1</div>
+  <div class="bpeRules">${steps||'还没有合并规则，保留单字。'}</div>
+  <div class="bpeCount">总符号数 ${corpus.flat().length}　·　已固定 ${round} 条规则</div></div>
+  <div class="bpeApply"><strong>② 用这版规则编码</strong>
+  <div class="bpeChoices">${samples.map((s,i)=>'<button type="button" data-bpe="'+i+'" aria-pressed="'+(selected===i)+'">'+s+'</button>').join('')}</div>
+  <div class="bpeTrace">${trace.join('')}<div><small>编号</small><b>[${row.map(w=>ids[w]).join(', ')}]</b></div></div>
+  <div class="bpeWhy">${row.length} 个词元。${trace.length===1?'没有匹配的规则。即使「书馆」出现三次，也不会临时新增规则。':(selected===0?'第 4 条才允许合并「书＋馆」，每一处都用同一条规则。':'合并后再查编号。已合成一块的字，后面的规则不能把它拆开。')}</div></div></div>`;
 }},
+
 {id:'1-4',title:'看懂注意力热力图',desc:'切换因果掩码，看看哪些词可以彼此传递信息。',tip:'横向读每一行。每个查询位置把权重分给可见的键，整行约为 100%。灰色格子被屏蔽。分数是教学设定，颜色不等于因果解释。',controls:[['可见范围',0,['因果掩码','不加掩码']],['匹配分数的倍率',1,.2,3,.1]],draw(mask,scale){
  const words=['图书馆','今天','几点','开','门'],scores=[[2,1,1,0,0],[1,2,2,0,0],[1,3,1,1,2],[3,1,1,1,2],[1,0,1,3,1]];
  return '<div class="heat"><small>Q ↓ K →</small>'+words.map(w=>'<span>'+w+'</span>').join('')+scores.map((r,i)=>'<span>'+words[i]+'</span>'+softmax(r.map((x,j)=>mask||j<=i?x*scale:-Infinity)).map(p=>p?`<span style="background:rgba(45,99,237,${.08+.92*p});${p>.57?'color:white':''}">${Math.round(p*100)}%</span>`:'<span class="locked">×</span>').join('')).join('')+'</div><p>'+(mask?'现在「今天」能看到后面的「几点」。若用它预测下一个词，训练会泄露答案。':'对角线右上方被遮住。「今天」只能读到自己和「图书馆」。')+'</p>'
@@ -81,6 +116,13 @@ function bindLab(l){
  const steps=['读者想知道《算法图解》能否借到。','模型提出查询馆藏，执行器校验书名和读权限。',branch?'目录工具返回超时，没有得到库存。':'目录工具返回书号 B17，可借 2 本。',branch?'按策略重试一次，仍然超时。':'根据 B17 的回执，回答「目前可借 2 本，库存可能变化」。',branch?'达到重试上限，说明暂时无法确认，建议稍后重试。':'已回答查询，停止。读者没有要求预约。'];
  chart.innerHTML=`<div class="choice"><button class="${branch?'':'chosen'}">查询成功</button><button class="${branch?'chosen':''}">模拟超时</button></div>${steps.slice(0,step+1).map((s,i)=>`<p><strong>${['任务','决策','观察','响应','停止'][i]}</strong>　${s}</p>`).join('')}<button class="btn primary" id="step" ${step===4?'disabled':''}>${step===4?'已结束':'执行下一步'} ${icon('right')}</button>`;
  $$('.choice button',chart).forEach((b,i)=>b.onclick=()=>{branch=i;step=0;draw()});$('#step').onclick=()=>{step++;draw()};return
+ }
+ if(l.id==='1-2'){
+   const e=ctrl[0];e.previousElementSibling.value=e.value;
+   chart.innerHTML=l.draw(+e.value,branch);
+   $$('[data-bpe]',chart).forEach(b=>b.onclick=()=>{
+      branch=+b.dataset.bpe;draw();$('[data-bpe="'+branch+'"]',chart).focus({preventScroll:true})
+   });return
  }
  chart.innerHTML=l.draw(...ctrl.map(el=>{if(el.tagName==='INPUT')el.previousElementSibling.value=el.value;return +el.value}));
  }
